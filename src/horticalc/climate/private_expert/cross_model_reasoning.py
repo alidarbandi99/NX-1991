@@ -61,6 +61,34 @@ def analyze(report):
             evidence[key]['history_local_date'] = get(report,BUDGET+'.history_local_date')
             evidence[key]['calibration_reference'] = get(report,BUDGET+'.photosynthesis_reference')
             evidence[key]['history_reference'] = get(report,BUDGET+'.history_reference')
+    # A converged historical trajectory has its own time and surface basis.
+    # It is never substituted for measurements or merged with instantaneous fluxes.
+    trajectory = get(report,DYNAMIC) or {}
+    if trajectory.get("status") == "converged":
+        state=trajectory.get("endpoint") or {}
+        for key,unit in {
+            "leaf_temp_c":"degC","leaf_vpd_kpa":"kPa",
+            "assimilation_umol_m2_s":A,"respiration_umol_m2_s":A,
+            "gs_mol_m2_s":"mol H2O/m2 leaf/s","leaf_psi_mpa":"MPa",
+            "transpiration_mmol_m2_s":W,"effective_ppfd":"umol photons/m2 leaf/s",
+            "effective_jmax25":A,"effective_tpu":A,"effective_lai":LAI,
+            "soil_psi_mpa":"MPa","rootzone_temp_c":"degC",
+            "damage":"1","stress_memory":"1","starch_g_c":"g C/plant",
+            "sugar_g_c":"g C/plant","growth_g_c":"g C/plant",
+            "leaf_area_m2_plant":"m2 leaf/plant","sink_feedback_factor":"1"
+        }.items():
+            if numeric(state.get(key)):
+                evidence["dynamic_"+key]=dict(value=state[key],unit=unit,
+                    source=DYNAMIC+".endpoint."+key,conditional=True,
+                    time_basis="history_end",trajectory_time_s=state["time_s"])
+        for key,unit in {"net_carbon_g_plant":"g C/plant","transpiration_g_plant":"g H2O/plant",
+                        "incident_light_integral_mol_m2":"mol photons/m2 incident surface",
+                        "effective_leaf_light_integral_mol_m2":"mol photons/m2 leaf"}.items():
+            value=(trajectory.get("summary") or {}).get(key)
+            if numeric(value):
+                evidence["dynamic_"+key]=dict(value=value,unit=unit,
+                    source=DYNAMIC+".summary."+key,conditional=True,
+                    time_basis="history_integral",duration_s=trajectory["summary"]["duration_s"])
     from .evidence_network import analyze as network_analyze
     network = network_analyze(evidence)
     for conflict in (report.get('physiology_input_audit') or {}).get('conflicts',[]):

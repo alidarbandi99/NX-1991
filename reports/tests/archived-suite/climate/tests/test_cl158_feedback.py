@@ -53,3 +53,36 @@ def test_actual_expert_endpoint():
         assert b.status_code==200,b.text
         assert len(b.json()["session"]["turns"])==2
         assert not b.json()["actuator_commands"]
+
+
+def test_cl159_time_scoped_problem_selection():
+    from horticalc.climate.private_expert.conversation_intelligence import respond, localized_evidence
+    p=dict(dynamic(),memory_tau_s=600,vegetative_demand=1,
+           damage_rate_s=.001,repair_rate_s=.001,light_threshold=500)
+    r=run(dict(fixture(),coupled_dynamic_parameters=p,coupled_dynamic_history=[forcing(),forcing(20)]))
+    e=r["cross_model_reasoning"]["evidence"]
+    assert e["dynamic_leaf_psi_mpa"]["time_basis"]=="history_end"
+    assert e["dynamic_leaf_psi_mpa"]["trajectory_time_s"]==40
+    assert e["dynamic_net_carbon_g_plant"]["time_basis"]=="history_integral"
+    assert e["dynamic_net_carbon_g_plant"]["duration_s"]==40
+    answer=respond("تنش و فتوسنتز",r)
+    response=answer["response"]
+    assert "dynamic" in response["problem_model_selection"]["selected_models"]
+    assert answer["session"]["turns"][-1]["answer_fa"]==response["answer_fa"]
+    for locale in ("en","de","es","nl","zh"):
+        translated=localized_evidence(response,r,locale)
+        assert translated["answer"] and translated["recommendations"]
+    assert "Historical" in localized_evidence(response,r,"en")["answer"]
+
+
+def test_cl159_non_persian_http():
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    from api.climate.routes import router
+    app=FastAPI();app.include_router(router)
+    with TestClient(app) as c:
+        response=c.post("/climate/expert-question",json={"reading":fixture(),"question":"photosynthesis","locale":"en"})
+    assert response.status_code==200,response.text
+    result=response.json()
+    assert "Selected model" in result["answer"]
+    assert result["answer_fa"] and result["recommendations"]

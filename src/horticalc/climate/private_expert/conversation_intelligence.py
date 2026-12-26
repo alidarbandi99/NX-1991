@@ -188,6 +188,15 @@ def respond(question, report, session=None):
             topics[0] if len(topics) == 1 else None
         )
 
+    from .model_selection import select_problem,NAMES
+    problem=select_problem(report,[*topics,*(response.get("model_topics") or state.get("previous_model_topics") or [])])
+    response["problem_model_selection"]=problem
+    if problem["topics"]:
+        primary=problem["primary"]
+        name=NAMES.get(primary,primary)
+        response["answer_fa"] += "\nمدل اصلی این پرسش: "+name
+        if problem["safety_fallback"]:
+            response["answer_fa"] += "؛ تعارض شواهد، توصیه قطعی مشترک را محدود می‌کند."
     state["turns"].append({
         "question": question,
         "resolved_question": expanded,
@@ -291,3 +300,58 @@ def normalize_question(question, locale):
     normalized = normalize(question)
     cues = [topic for topic,words in QUERY_CUES.items() if any(word in normalized for word in words)]
     return (question[:max(1,1000-1-len(" ".join(cues)))]+" "+" ".join(cues)).strip() if cues else question
+
+# Localized presentation of the actual engine evidence. The Persian expert
+# narrative remains available verbatim; this is not an ungrounded translation.
+CHAT_LOCALES = {
+    "en": ("Selected model","Measured / derived evidence","Conditional model evidence","Historical endpoint (not current reading)","Scenario change","Evidence conflict: no definitive combined recommendation.","Insufficient evidence for this question.","Recheck the limiting observation at the same time and location.","Follow-up: verify the current crop, stage and measurement context."),
+    "de": ("Ausgewähltes Modell","Messwerte / abgeleitete Werte","Bedingte Modellergebnisse","Historischer Endpunkt (kein aktueller Messwert)","Szenarioänderung","Widersprüchliche Daten: keine eindeutige kombinierte Empfehlung.","Unzureichende Daten für diese Frage.","Prüfen Sie die begrenzende Messgröße erneut am selben Ort und zur selben Zeit.","Rückfrage: Kultur, Entwicklungsstadium und Messkontext prüfen."),
+    "es": ("Modelo seleccionado","Datos medidos / derivados","Evidencia condicional del modelo","Punto histórico (no es la lectura actual)","Cambio del escenario","Conflicto de evidencia: no hay recomendación combinada definitiva.","Datos insuficientes para esta pregunta.","Verifique la observación limitante en el mismo lugar y momento.","Confirme el cultivo, la etapa y el contexto de medición."),
+    "nl": ("Geselecteerd model","Gemeten / afgeleide gegevens","Voorwaardelijke modelgegevens","Historisch eindpunt (geen huidige meting)","Scenariowijziging","Tegenstrijdig bewijs: geen definitief gecombineerd advies.","Onvoldoende bewijs voor deze vraag.","Controleer de beperkende meting opnieuw op dezelfde plaats en tijd.","Controleer gewas, groeifase en meetcontext."),
+    "zh": ("所选模型","实测／推导数据","条件模型证据","历史终点（非当前读数）","情景变化","证据冲突：不能给出确定的综合建议。","此问题的证据不足。","在相同位置和时间重新检查限制因素。","请确认作物、生育阶段与测量条件。"),
+}
+
+def localized_evidence(response, report, locale):
+    if locale not in CHAT_LOCALES:
+        return None
+    language=CHAT_LOCALES[locale]
+    problem=response.get("problem_model_selection") or {}
+    selection=report.get("model_selection") or {}
+    primary=problem.get("primary",selection.get("selected","physics"))
+    lines=[language[0]+": "+primary.replace("_"," ")]
+    ids=set(response.get("evidence_ids") or [])
+    from .evidence_dialogue import KEYS,MODEL_EVIDENCE
+    topics=set(problem.get("topics") or [])
+    for topic in topics:
+        ids.update(KEYS.get(topic,()))
+        ids.update(MODEL_EVIDENCE.get(topic,()))
+    measured=[r for r in report.get("numeric_interpretation",[]) if r.get("metric") in ids]
+    if measured:
+        lines.append(language[1])
+        for r in measured:
+            line=f"{r['metric'].replace('_',' ')}: {r['value']:.4g} {r['unit']}"
+            if r.get("minimum") is not None and r.get("maximum") is not None:
+                line+=f" [{r['minimum']:.4g}–{r['maximum']:.4g}]"
+            lines.append(line)
+    evidence=(report.get("cross_model_reasoning") or {}).get("evidence") or {}
+    from .cross_model_reasoning import numeric
+    current=[(k,v) for k,v in evidence.items() if k in ids and numeric(v.get("value")) and not str(v.get("time_basis","")).startswith("history")]
+    historical=[(k,v) for k,v in evidence.items() if k in ids and numeric(v.get("value")) and str(v.get("time_basis","")).startswith("history")]
+    for rows,heading in ((current,language[2]),(historical,language[3])):
+        if rows:
+            lines.append(heading)
+            lines.extend(f"{k.removeprefix('dynamic_').replace('_',' ')}: {v['value']:.4g} {v['unit']}" for k,v in rows)
+    scenario=response.get("numeric_scenario") or {}
+    delta=scenario.get("delta") or {}
+    if delta:
+        lines.append(language[4])
+        lines.extend(f"Δ {k.replace('_',' ')}: {v:+.4g}" for k,v in delta.items() if numeric(v))
+    if problem.get("conflicts_block_recommendation"):
+        lines.append(language[5])
+    if not (measured or current or historical or delta):
+        lines.append(language[6])
+    priority=(report.get("scenario_review") or {}).get("priority")
+    checks=[language[7]+(" ("+priority["id"].replace("_"," ")+")" if priority and priority.get("id") else "")]
+    if selection.get("question_fa"):
+        checks.append(language[8])
+    return {"answer":"\n".join(lines),"recommendations":checks}

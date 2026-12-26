@@ -81,7 +81,10 @@ class PlantFeedback:
         return q,forcing,dict(damage=damage,root_factor=root_factor,
                               effective_ppfd=forcing["ppfd"],prior_stress=self.stress,
                               effective_lai=lai,rootzone_temp_c=root,sink_feedback_factor=sink_factor,
-                              effective_jmax25=q["jmax25"],effective_tpu=q.get("tpu"))
+                              effective_jmax25=q["jmax25"],effective_tpu=q.get("tpu"),
+                              memory_active=bool(p.get("memory_tau_s")),
+                              photoprotection_active=kd is not None and kr is not None,
+                              sink_feedback_active=half is not None and floor is not None and p.get("tpu") is not None)
 
     def commit(self,row,p,state,dt):
         self.started = True

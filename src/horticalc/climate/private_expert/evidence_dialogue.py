@@ -36,6 +36,7 @@ def answer(question, report, state):
 
 
 MODEL_TOPICS={
+    'stress':('تنش','آسیب نوری','حافظه','ریکاوری','stress','photoinhibition','recovery'),
     'water':('آب','تعرق','هیدرولیک','روزنه','vpd','water','stomatal'),
     'carbon':('کربن','فتوسنتز','co2','co₂','carbon'),
     'canopy':('نور','سطح برگ','تاج','میوه','lai','ppfd','light'),
@@ -46,9 +47,10 @@ MODEL_TOPICS={
     'calibration':('کالیبراسیون','اعتبارسنجی','میدانی','رقم','پارامتر','calibration'),
 }
 MODEL_EVIDENCE={
-    'water':('transpiration','supply','derived_water_deficit','derived_wue','modeled_leaf_transpiration','modeled_leaf_water_potential','modeled_leaf_wue'),
-    'carbon':('assimilation','canopy_assimilation','carbon_supply','carbon_demand','carbon_shortfall','carbon_coverage','modeled_leaf_assimilation'),
-    'canopy':('morphology_lai','fruit_density','fruit_load_per_leaf_area','incident_light','transmitted_light','intercepted_light'),
+    'water':('transpiration','supply','derived_water_deficit','derived_wue','modeled_leaf_transpiration','modeled_leaf_water_potential','modeled_leaf_wue','dynamic_leaf_psi_mpa','dynamic_gs_mol_m2_s','dynamic_transpiration_mmol_m2_s'),
+    'carbon':('assimilation','canopy_assimilation','carbon_supply','carbon_demand','carbon_shortfall','carbon_coverage','modeled_leaf_assimilation','dynamic_assimilation_umol_m2_s','dynamic_respiration_umol_m2_s','dynamic_effective_jmax25','dynamic_effective_tpu','dynamic_starch_g_c','dynamic_sugar_g_c','dynamic_growth_g_c','dynamic_net_carbon_g_plant'),
+    'canopy':('morphology_lai','fruit_density','fruit_load_per_leaf_area','incident_light','transmitted_light','intercepted_light','dynamic_effective_ppfd','dynamic_effective_lai','dynamic_leaf_area_m2_plant','dynamic_incident_light_integral_mol_m2','dynamic_effective_leaf_light_integral_mol_m2'),
+    'stress':('dynamic_stress_memory','dynamic_damage','dynamic_rootzone_temp_c','dynamic_soil_psi_mpa'),
 }
 MODEL_LABELS={
     'modeled_leaf_transpiration':'تعرق حلگر برگ','modeled_leaf_water_potential':'پتانسیل آب حلگر برگ','modeled_leaf_wue':'کارایی آب حلگر برگ','modeled_leaf_assimilation':'جذب خالص کربن حلگر برگ',
@@ -58,6 +60,20 @@ MODEL_LABELS={
     'carbon_coverage':'نسبت پوشش تقاضای کربن','morphology_lai':'شاخص سطح برگ','fruit_density':'تعداد میوه در سطح زمین',
     'fruit_load_per_leaf_area':'بار میوه بر سطح برگ','incident_light':'نور ورودی','transmitted_light':'نور عبوری','intercepted_light':'نور حذف‌شده از مسیر عبور'
 }
+
+MODEL_LABELS.update({
+    "dynamic_leaf_psi_mpa":"پتانسیل آب برگ", "dynamic_gs_mol_m2_s":"هدایت روزنه",
+    "dynamic_transpiration_mmol_m2_s":"تعرق", "dynamic_assimilation_umol_m2_s":"فتوسنتز خالص",
+    "dynamic_respiration_umol_m2_s":"تنفس", "dynamic_effective_jmax25":"ظرفیت مؤثر انتقال الکترون Jmax25",
+    "dynamic_effective_tpu":"ظرفیت مؤثر مصرف تریوز فسفات",
+    "dynamic_starch_g_c":"ذخیره نشاسته", "dynamic_sugar_g_c":"ذخیره قند",
+    "dynamic_growth_g_c":"رشد تجمعی کربن", "dynamic_net_carbon_g_plant":"جذب خالص تجمعی کربن",
+    "dynamic_effective_ppfd":"PPFD مؤثر برگ", "dynamic_effective_lai":"LAI مؤثر",
+    "dynamic_leaf_area_m2_plant":"سطح برگ بوته", "dynamic_incident_light_integral_mol_m2":"انتگرال نور تابشی",
+    "dynamic_effective_leaf_light_integral_mol_m2":"انتگرال نور مؤثر برگ",
+    "dynamic_stress_memory":"حافظه تنش", "dynamic_damage":"آسیب نوری",
+    "dynamic_rootzone_temp_c":"دمای محیط ریشه", "dynamic_soil_psi_mpa":"پتانسیل آب محیط ریشه"
+})
 
 def model_answer(question,report,state):
     from .cross_model_reasoning import get,BASE,DYNAMIC
@@ -74,7 +90,7 @@ def model_answer(question,report,state):
         for key in MODEL_EVIDENCE.get(topic,()):
             if key not in e:missing.append(key);continue
             item=e[key]
-            lines.append(f"{MODEL_LABELS[key]}: {item['value']:.4g} {item['unit']}"+("؛ تاریخ "+item['history_local_date'] if item.get('history_local_date') else "؛ مدل مشروط"))
+            lines.append(f"{MODEL_LABELS.get(key,key.removeprefix('dynamic_'))}: {item['value']:.4g} {item['unit']}"+("؛ تاریخ "+item['history_local_date'] if item.get('history_local_date') else f"؛ انتهای تاریخچه در {item['trajectory_time_s']:g} s (نه قرائت فعلی)" if item.get("time_basis")=="history_end" else f"؛ انتگرال {item['duration_s']:g} s" if item.get("time_basis")=="history_integral" else "؛ مدل مشروط"))
             ids.append(key)
     if 'energy' in topics:
         energy=get(report,BASE+'.coupled_energy.solution') or {}

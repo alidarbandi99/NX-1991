@@ -8,6 +8,19 @@ NAMES = {
     "energy": "توازن انرژی و تبادل گاز برگ",
     "leaf": "تبادل گاز در دمای اندازه‌گیری‌شده برگ",
     "screening": "غربالگری تخمینی C3",
+    "hydraulics": "هیدرولیک و هدایت روزنه",
+    "morphology": "ریخت‌شناسی و سطح برگ",
+    "canopy_light": "توزیع نور تاج گیاه",
+    "canopy_physiology": "فیزیولوژی لایه‌های تاج",
+    "carbon_budget": "بودجه روزانه کربن",
+    "mesophyll": "انتشار کربن در مزوفیل",
+    "photoprotection": "حفاظت نوری و بازیابی",
+    "plant_air": "بازخورد گیاه و هوای گلخانه",
+    "air_mass": "موازنه جرم هوا",
+    "air_thermal": "تراز حرارتی گلخانه",
+    "observed_history": "تاریخچه مشاهدات",
+    "uncertainty": "انتشار عدم قطعیت",
+
 }
 
 
@@ -25,6 +38,12 @@ MODEL_CONTRACTS = {
     "mesophyll": (DYNAMIC+".mesophyll", (), "parameter"),
     "photoprotection": (DYNAMIC+".photoprotection", (), "parameter"),
     "plant_air": (BASE+".plant_air_projection", ("dynamic",), "forecast"),
+    "hydraulics": (BASE+".hydraulic_stomatal_coupling", ("physics",), "snapshot"),
+    "canopy_physiology": (BASE+".canopy_physiology.solution", ("physics",), "snapshot"),
+    "air_mass": (BASE+".greenhouse_mass_balance.solution", (), "forecast"),
+    "air_thermal": (BASE+".greenhouse_thermodynamics.solution", (), "forecast"),
+    "observed_history": ("temporal_analysis", (), "history"),
+    "uncertainty": ("physiology_uncertainty", (), "conditional"),
     "screening": ("scenario_review.baseline", ("physics",), "conditional"),
 }
 
@@ -36,13 +55,29 @@ def plan(report, eligible):
         path, dependencies, basis = MODEL_CONTRACTS[key]
         item = get(report,path)
         status = item.get("status") if isinstance(item,dict) else None
-        available = bool(item) if isinstance(item,dict) else False
+        available = False
         if key in eligible:
             available = eligible[key]
-        elif key == "plant_air":
-            available = available and item.get("forecast_valid") is True
-        elif status and any(x in status for x in ("missing","invalid","required","insufficient","failed")):
-            available = False
+        elif key in ("plant_air","air_mass","air_thermal"):
+            available = isinstance(item,dict) and item.get("forecast_valid") is True
+        elif key == "morphology":
+            available = isinstance(item,dict) and numeric(item.get("lai"))
+        elif key == "canopy_light":
+            available = isinstance(item,dict) and bool(item.get("model_result"))
+        elif key == "carbon_budget":
+            available = isinstance(item,dict) and bool(item.get("balance"))
+        elif key == "mesophyll":
+            available = isinstance(item,dict) and (status=="conditional_model" or bool(item.get("observed_transport_estimate")) or bool(item.get("variable_j_estimate")))
+        elif key == "photoprotection":
+            available = isinstance(item,dict) and status not in (None,"knowledge_available","provenance_required","insufficient_data") and not str(status).startswith(("invalid","missing"))
+        elif key == "hydraulics":
+            available = isinstance(item,dict) and bool(item.get("computed"))
+        elif key == "canopy_physiology":
+            available = status=="converged"
+        elif key == "observed_history":
+            available = isinstance(item,list) and bool(item)
+        elif key == "uncertainty":
+            available = isinstance(item,dict) and bool((item.get("measurement_intervals") or {}).get("intervals") or (item.get("nonlinear_sensitivity") or {}).get("ranges"))
         discovered[key] = dict(path=path,status=status,time_basis=basis,
             eligible=available,dependencies=list(dependencies),
             unavailable_dependencies=[d for d in dependencies if not discovered[d]["eligible"]])
@@ -184,3 +219,43 @@ def select(data, report):
         calibration=calibrated.get("status"), co_limitations=candidates,
         energy_comparisons=comparisons, question_fa=question, lines_fa=lines,
         blocked=review["joint_blocked"], automatic_control=False,field_validated=False)
+
+# Problem-specific retrieval and model combination. This complements the
+# numerical scenario route: no unsafe promotion of screening or historical
+# endpoints into a current observation.
+PROBLEM_MODELS = {
+    "water": ("dynamic","hydraulics","energy","leaf","physics"),
+    "carbon": ("dynamic","carbon_budget","canopy_physiology","mesophyll","energy","leaf","screening"),
+    "canopy": ("canopy_light","canopy_physiology","morphology","dynamic","carbon_budget"),
+    "energy": ("energy","leaf","dynamic","air_thermal","physics"),
+    "stress": ("dynamic","photoprotection","hydraulics","physics"),
+    "projection": ("plant_air","air_thermal","air_mass","observed_history","dynamic"),
+    "trend": ("observed_history","dynamic"),
+    "uncertainty": ("uncertainty","energy","dynamic"),
+    "options": ("energy","dynamic","plant_air","screening","physics"),
+    "calibration": ("dynamic","mesophyll","energy","leaf"),
+    "temperature": ("energy","physics","observed_history"),
+    "humidity": ("physics","energy","air_mass","observed_history"),
+    "root": ("dynamic","hydraulics","physics"),
+    "condensation": ("physics","energy"),
+    "light": ("canopy_light","canopy_physiology","dynamic","screening"),
+    "vpd": ("physics","energy","dynamic","hydraulics"),
+}
+
+def select_problem(report, topics):
+    selection=report.get("model_selection") or {}
+    execution=selection.get("execution_plan") or {}
+    models=execution.get("models") or {}
+    topics=list(dict.fromkeys(t for t in topics if t in PROBLEM_MODELS))
+    requested=list(dict.fromkeys(k for t in topics for k in PROBLEM_MODELS[t]))
+    if not requested:
+        requested=[selection.get("selected","physics")]
+    available=[k for k in requested if (models.get(k) or {}).get("eligible")]
+    # Rank by coverage count, then preferred order for the actual problem.
+    available.sort(key=lambda k:(-sum(k in PROBLEM_MODELS[t] for t in topics),requested.index(k)))
+    conflict=bool(execution.get("blocked_by_conflicts"))
+    primary="physics" if conflict else next(iter(available),selection.get("selected","physics"))
+    return dict(primary=primary,selected_models=available,missing_models=[k for k in requested if k not in available],
+                topics=topics,conflicts_block_recommendation=conflict,
+                time_bases={k:models[k]["time_basis"] for k in available if k in models},
+                safety_fallback=conflict,automatic_control=False)

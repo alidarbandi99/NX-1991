@@ -70,8 +70,10 @@ def climate_expert_question(payload: ExpertQuestion) -> dict:
             checks.extend(row["recommendation_fa"] for row in plans[:3] if row.get("recommendation_fa"))
         if selection.get("question_fa"):
             checks.append(selection["question_fa"])
-        return {**response, "answer": response["answer_fa"], "session": outcome["session"],
-                "recommendations": list(dict.fromkeys(checks)),
+        from horticalc.climate.private_expert.conversation_intelligence import localized_evidence
+        localized = localized_evidence(response, report, payload.locale)
+        return {**response, "answer": localized["answer"] if localized else response["answer_fa"], "session": outcome["session"],
+                "recommendations": localized["recommendations"] if localized else list(dict.fromkeys(checks)),
                 "model_selection": selection.get("selected"), "locale": payload.locale}
 
 

@@ -63,6 +63,7 @@ registerMessages(Object.fromEntries(columns.map((locale,i)=>[locale,Object.fromE
   Object.entries({...rows,...reasoning}).map(([k,v])=>["climate.ai."+k,v[i]??v[0]])
 )])),90);
 const network={
+ scientificSource:["Original scientific analysis (Persian)","تحلیل علمی اصلی","Wissenschaftliche Originalanalyse (Persisch)","Análisis científico original (persa)","Oorspronkelijke wetenschappelijke analyse (Perzisch)","原始科学分析（波斯语）"],
  submitChat:["Send","ارسال","Senden","Enviar","Stuur","发送"],
  modelOptions:["Model","مدل","Modell","Modelo","Model","模型"],
  chooseFile:["Select the downloaded GGUF file.","فایل GGUF دانلودشده را انتخاب کنید.","GGUF-Datei wählen.","Seleccione el archivo GGUF.","Kies het GGUF-bestand.","选择已下载的 GGUF 文件。"],

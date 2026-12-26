@@ -179,13 +179,14 @@ export function mountChat(root,i18n,local,assistant,api){
   const history=()=>histories[Number(remote)];
   function render(){
     log.replaceChildren();
-    for(const {role,content,recommendations} of history()){
+    for(const {role,content,recommendations,source} of history()){
       const n=element(role==="user"?"strong":"p");n.dir="auto";n.textContent=content;log.append(n);
       if(recommendations?.length){
         const list=element("ol");list.className="cl-chat-recommendations";list.dir="auto";
         for(const recommendation of recommendations){const li=element("li");li.textContent=recommendation;list.append(li);}
         log.append(list);
       }
+      if(source){const details=element("details");const heading=element("summary");heading.textContent=t("scientificSource");const original=element("p");original.dir="rtl";original.textContent=source;details.append(heading,original);log.append(details);}
     }
     clear.hidden=!history().length;
     log.scrollTop=log.scrollHeight;
@@ -247,13 +248,13 @@ export function mountChat(root,i18n,local,assistant,api){
           task.signal.throwIfAborted();
           if(JSON.stringify(assistant.context()?.report?.reading)!==key)throw Error("readingChanged");
           expertSession=outcome.session;
-          result={answer:outcome.answer??outcome.answer_fa,model:"Climate & Physiology",recommendations:outcome.recommendations};
+          result={answer:outcome.answer??outcome.answer_fa,model:"Climate & Physiology",recommendations:outcome.recommendations,source:i18n.getLocale()!=="fa"?outcome.answer_fa:null};
           // Optional local language model adds natural-language explanation only
           // after the scientific engine has supplied its grounded answer.
           if(i18n.getLocale()!=="fa"&&assistant.getFile()){
             try{
               const explanation=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),
-                {...snapshot,groundedAnswer:result.answer}),task.signal,progress);
+                {...snapshot,groundedAnswer:outcome.answer_fa}),task.signal,progress);
               result.answer+="\n\n"+explanation.answer;
             }catch(error){task.signal.throwIfAborted();}
           }
@@ -262,7 +263,7 @@ export function mountChat(root,i18n,local,assistant,api){
       if(task!==job)return;
       task.signal.throwIfAborted();
       const rows=history();
-      rows.push(user,{role:"assistant",content:result.answer,recommendations:result.recommendations});
+      rows.push(user,{role:"assistant",content:result.answer,recommendations:result.recommendations,source:result.source});
       if(rows.length>24)rows.splice(0,2);
       question.value="";status.textContent=(remote?"":"AGRINEST ")+result.model;
     }catch(error){if(task===job){models=null;failed(task.signal.aborted?Error("timeout"):error);}}

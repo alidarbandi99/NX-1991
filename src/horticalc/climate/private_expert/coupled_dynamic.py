@@ -626,8 +626,26 @@ def _solve_dynamic(data):
             f["start_time_s"]+duration
         )
 
+    last = rows[-1] if rows else {}
+    endpoint = {k:last[k] for k in (
+        "time_s","leaf_temp_c","leaf_vpd_kpa","air_vpd_kpa","assimilation_umol_m2_s",
+        "respiration_umol_m2_s","gs_mol_m2_s","ci_ppm","cc_ppm","effective_jmax25",
+        "effective_tpu","effective_ppfd","effective_lai","soil_psi_mpa","rootzone_temp_c",
+        "damage","stress_memory","leaf_area_m2_plant","area_gain_m2","growth_g_c",
+        "root_factor","sink_feedback_factor"
+    ) if finite(last.get(k))}
+    if last:
+        for field,active in (("stress_memory","memory_active"),("damage","photoprotection_active"),("sink_feedback_factor","sink_feedback_active")):
+            if not last.get(active):endpoint.pop(field,None)
+        endpoint.update(leaf_psi_mpa=last["hydraulic"]["potentials"][2],
+                        transpiration_mmol_m2_s=1000*last["e_mol_m2_s"])
+        for key in ("starch_g_c","sugar_g_c","unmet_demand_g_c"):
+            if finite((last.get("reserve") or {}).get(key)):
+                endpoint[key]=last["reserve"][key]
     return {
         **base,
+        "endpoint":endpoint if rows else None,
+        "endpoint_time_basis":"history_end_not_current_measurement",
         "status":(
             "partial_solution" if errors
             else "converged"
