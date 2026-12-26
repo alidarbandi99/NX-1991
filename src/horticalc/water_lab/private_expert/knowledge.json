@@ -1,5 +1,5 @@
 {
-  "version": "8.45-foundation",
+  "version": "private-7.2-water_lab",
   "rules": [
     {
       "key": "combined_review",
@@ -9,6 +9,79 @@
       ],
       "conclusion": "combined_water_hazard_review",
       "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "quality",
+      "requires": [
+        "quality_issue"
+      ],
+      "conclusion": "quality_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "precision",
+      "requires": [
+        "boundary_overlap"
+      ],
+      "conclusion": "precision_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "coverage",
+      "requires": [
+        "incomplete"
+      ],
+      "conclusion": "coverage_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "salt",
+      "requires": [
+        "salinity_restriction"
+      ],
+      "conclusion": "salt_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "entry",
+      "requires": [
+        "infiltration_restriction"
+      ],
+      "conclusion": "entry_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "specific",
+      "requires": [
+        "specific_ion"
+      ],
+      "conclusion": "specific_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "residual",
+      "requires": [
+        "carbonate"
+      ],
+      "conclusion": "residual_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "joint",
+      "requires": [
+        "salt_review",
+        "specific_review"
+      ],
+      "conclusion": "joint_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
+    },
+    {
+      "key": "scope",
+      "requires": [
+        "hydroponic"
+      ],
+      "conclusion": "scope_review",
+      "source": "existing domain evidence; water_threshold_bank.json"
     }
   ],
   "edges": [
@@ -16,6 +89,88 @@
       "from": "combined_water_hazard_review",
       "to": "soil_water_management_hypothesis",
       "source": "conditional engineering hypothesis; water_threshold_bank.json"
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "quality_issue",
+      "to": "quality_review",
+      "requires": [
+        "quality_issue"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "boundary_overlap",
+      "to": "precision_review",
+      "requires": [
+        "boundary_overlap"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "incomplete",
+      "to": "coverage_review",
+      "requires": [
+        "incomplete"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "salinity_restriction",
+      "to": "salt_review",
+      "requires": [
+        "salinity_restriction"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "infiltration_restriction",
+      "to": "entry_review",
+      "requires": [
+        "infiltration_restriction"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "specific_ion",
+      "to": "specific_review",
+      "requires": [
+        "specific_ion"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "carbonate",
+      "to": "residual_review",
+      "requires": [
+        "carbonate"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "salt_review",
+      "to": "joint_review",
+      "requires": [
+        "salt_review",
+        "specific_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "specific_review",
+      "to": "joint_review",
+      "requires": [
+        "salt_review",
+        "specific_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; water_threshold_bank.json",
+      "from": "hydroponic",
+      "to": "scope_review",
+      "requires": [
+        "hydroponic"
+      ]
     }
   ],
   "actions": [
@@ -23,7 +178,150 @@
       "key": "review_combined",
       "requires": "combined_water_hazard_review",
       "priority": 2,
-      "text_fa": "محدودیت شوری و نفوذپذیری جداگانه بررسی شوند."
+      "text_fa": "محدودیت شوری و نفوذپذیری جداگانه بررسی شوند.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "combined_review"
+      ],
+      "automatic_execution": false,
+      "consequence_fa": "تغییر یک عامل به تنهایی ممکن است محدودیت دوم را باقی بگذارد."
+    },
+    {
+      "key": "quality",
+      "requires": "quality_review",
+      "priority": 1,
+      "text_fa": "اعتبار داده و روش آزمایش را پیش از تصمیم بررسی کنید.",
+      "consequence_fa": "تکرار سنجش می‌تواند طبقه‌بندی را عوض کند.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "quality"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "precision",
+      "requires": "precision_review",
+      "priority": 1,
+      "text_fa": "بازه خطا با مرز طبقه‌بندی هم‌پوشانی دارد.",
+      "consequence_fa": "تغییر کوچک نتیجه ممکن است فقط ناشی از خطای اندازه‌گیری باشد.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "precision"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "coverage",
+      "requires": "coverage_review",
+      "priority": 5,
+      "text_fa": "شاخص‌های ناموجود را تکمیل کنید.",
+      "consequence_fa": "فقدان اندازه‌گیری معادل صفر نیست.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "coverage"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "salt",
+      "requires": "salt_review",
+      "priority": 3,
+      "text_fa": "شوری آب در محدوده محدودیت است. اثر آن را با زهکشی و تحمل محصول بسنجید.",
+      "consequence_fa": "تغییر شوری آب می‌تواند خطر نفوذ را نیز تغییر دهد.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "salt"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "entry",
+      "requires": "entry_review",
+      "priority": 2,
+      "text_fa": "نفوذ را با شوری و نسبت جذب سدیم به صورت هم‌زمان بررسی کنید.",
+      "consequence_fa": "کاهش شوری در نسبت جذب سدیم ثابت لزوماً نفوذ را بهتر نمی‌کند.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "entry"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "specific",
+      "requires": "specific_review",
+      "priority": 2,
+      "text_fa": "محدودیت یون اختصاصی را با روش آبیاری و حساسیت محصول تطبیق دهید.",
+      "consequence_fa": "EC به تنهایی خطر تک‌یون را مشخص نمی‌کند.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "specific"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "residual",
+      "requires": "residual_review",
+      "priority": 3,
+      "text_fa": "کربنات باقیمانده را با کلسیم و منیزیم بازبینی کنید.",
+      "consequence_fa": "بخش محلول کاتیون‌ها ممکن است تغییر کند.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "residual"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "joint",
+      "requires": "joint_review",
+      "priority": 2,
+      "text_fa": "شوری و محدودیت یون اختصاصی هم‌زمان‌اند. سهم هر دو را در مقایسه منبع جایگزین بسنجید.",
+      "consequence_fa": "افت EC به تنهایی رفع مشکل یون اختصاصی را اثبات نمی‌کند.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "joint"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "scope",
+      "requires": "scope_review",
+      "priority": 4,
+      "text_fa": "برای هیدروپونیک، ترکیب یون‌ها و قلیائیت آب پایه را جدا بررسی کنید.",
+      "consequence_fa": "حدود عمومی آبیاری در این وضعیت اعمال نشده‌اند.",
+      "source_refs": [
+        "existing domain evidence; water_threshold_bank.json"
+      ],
+      "rule_refs": [
+        "scope"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { expertPanel } from "./private_expert.js";
 import { bindCopyButton } from "../notifications.js";
 import { workspaceRoutes } from "./routes.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
@@ -461,6 +462,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     });
     renderPanels();
     sampleExport.disabled = copyButton.disabled = saveText.disabled = printDocument.disabled = false;
+    expertPanel(output,report.private_expert,{measurements:lastInput.measurements,use:lastInput.use},api,i18n.getLocale());
     jsonButton.disabled = !report?.dissolved_mg_per_l; q("ReportPdf").disabled = false;
     q("Save").disabled = false;syncCommands();
   }

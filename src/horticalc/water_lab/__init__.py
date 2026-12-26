@@ -191,6 +191,8 @@ def interpret_water_sample(measurements, use, mm, units=None):
     if use != "hydroponic":
         results.extend(_trace_results(values))
     analytics = analyze_water_chemistry(quantified, metrics, conflicts, use, mm)
+    from .private_expert.analysis import assess
+    evidence = water_evidence(analytics, conflicts, use)
     # Report one canonical species per measurement. Never add duplicate bases.
     dissolved = {k: quantified[k] for k in ION_FIELDS if k in quantified}
     kh = dissolved.pop("KH", None)
@@ -212,15 +214,8 @@ def interpret_water_sample(measurements, use, mm, units=None):
         "metrics": metrics,
         "conflicts": conflicts,
         "analytics": analytics,
-        "private_expert": _private_water(results, quantified),
-        "specialist_evidence": water_evidence(analytics, conflicts, use),
+        "private_expert": assess(results, quantified, evidence, analytics, use),
+        "specialist_evidence": evidence,
     }
 
 from .specialist_evidence import water_evidence
-
-from .private_expert import run as run_private
-
-def _private_water(results, quantified):
-    by={r['key']:r['status'] for r in results}
-    def state(k): return None if k not in by else by[k] in ('moderate','severe')
-    return run_private({'salinity_restriction':state('ECw'),'infiltration_restriction':state('infiltration')},quantified)
