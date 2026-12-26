@@ -614,6 +614,7 @@ def coordinate_execution_requests(
         # Keep dependent requests together.
         # The existing single-response engine
         # receives the complete utterance.
-        return []
+        return {**mapping(requests), "mode": "integrated",
+                "requests": [], "reason": "joint_context_contract"}
 
     return requests

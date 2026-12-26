@@ -305,7 +305,8 @@ def persistent_style(session):
     if not isinstance(turns, list):
         return {}
 
-    preferences = {}
+    from .dialogue_context import sanitize_preferences
+    preferences = sanitize_preferences(session.get("style_preferences"))
 
     for turn in turns:
         if not isinstance(turn, dict):

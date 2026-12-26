@@ -29,6 +29,11 @@ def new_session(report, identity=None):
         "previous_topics": [],
         "previous_model_topics": [],
         "turns": [],
+        "context_epoch": 0,
+        "pending_clarification": None,
+        "conversation_crop": None,
+        "scenario_active": False,
+        "style_preferences": {},
         "automatic_execution": False
     }
 
@@ -39,14 +44,30 @@ def prepare_session(report, session=None):
         return new_session(report, identity)
 
     if session.get("report_identity") != identity:
-        return new_session(report, identity)
+        # Keep conversational preferences when a reading is changed, but
+        # never inherit observations or hypothetical conditions across it.
+        from .dialogue_context import current_epoch, sanitize_preferences
+        fresh = new_session(report, identity)
+        fresh["style_preferences"] = sanitize_preferences(session.get("style_preferences"))
+        fresh["context_epoch"] = current_epoch(session) + 1
+        fresh["turns"] = [dict(t) for t in (session.get("turns") or [])[-MAX_TURNS:]
+                          if isinstance(t, dict)] if isinstance(session.get("turns"), list) else []
+        return fresh
 
+    from .dialogue_context import current_epoch, sanitize_pending, sanitize_preferences
+    from .scientific_dialogue import CONTEXT_CROPS
+    crop = session.get("conversation_crop")
     return {
         "report_identity": identity,
+        "context_epoch": current_epoch(session),
+        "pending_clarification": sanitize_pending(session.get("pending_clarification")),
+        "conversation_crop": crop if isinstance(crop, str) and crop in CONTEXT_CROPS else None,
+        "scenario_active": session.get("scenario_active") is True,
+        "style_preferences": sanitize_preferences(session.get("style_preferences")),
         "research_keys": [x for x in session["research_keys"][:16] if isinstance(x,str)] if isinstance(session.get("research_keys"),list) else [],
         "study_topic":session.get("study_topic") is True,
         "reason_topic":session.get("reason_topic") is True,
-        "conditions": session.get("conditions",{}),
+        "conditions": dict(session["conditions"]) if isinstance(session.get("conditions"),dict) else {},
         "previous_physiological_domains": [
             x for x in (
                 session.get(
@@ -62,7 +83,7 @@ def prepare_session(report, session=None):
         "previous_topic": session.get("previous_topic"),
         "previous_model_topics": [x for x in (session.get("previous_model_topics") or []) if isinstance(x,str)][:16] if isinstance(session.get("previous_model_topics"),list) else [],
         "previous_topics": [x for x in (session.get("previous_topics") or []) if isinstance(x,str)][:16] if isinstance(session.get("previous_topics"),list) else [],
-        "turns": [x for x in session.get("turns", [])[-MAX_TURNS:] if isinstance(x,dict)] if isinstance(session.get("turns"),list) else [],
+        "turns": [dict(x) for x in session.get("turns", [])[-MAX_TURNS:] if isinstance(x,dict)] if isinstance(session.get("turns"),list) else [],
         "automatic_execution": False
     }
 
@@ -141,16 +162,15 @@ def review_answer(response):
 def insufficient_answer():
     return {
         "answer_fa": (
-            "اطلاعات یا دانش مستند موجود برای پاسخ "
-            "قطعی به این پرسش کافی نیست. "
-            "لطفا موضوع یا داده مورد نظر را مشخص کنید."
+            "برای این پرسش نتیجه عددی مشخصی ندارم. "
+            "می‌توانیم با شرح مسئله، دانش عمومی یا یک سناریوی فرضی ادامه بدهیم."
         ),
         "intent": "insufficient_evidence",
         "topic": None,
         "topics": [],
         "automatic_execution": False,
         "actuator_commands": [],
-        "field_validation_required": True
+        "field_validation_required": False
     }
 
 
@@ -465,9 +485,11 @@ def integrated_expert_answer(question, report, response, state):
         "conditional_preferred_option"
     )
 
-    lines.append("تحلیل یکپارچه فیزیولوژی گیاه")
+    broad = any(word in q for word in ("وضعیت کلی","همه عوامل","عامل محدود","اولویت","تحلیل کامل","گزارش کامل"))
+    management = any(word in q for word in ("راهکار","چه کار","بهتر","مدیریت","اولویت"))
+    lines.append("تحلیل عوامل مرتبط با پرسش:")
 
-    if primary:
+    if primary and broad:
         lines.append(
             "عامل محدودکننده اصلی: " + str(primary)
         )
@@ -496,7 +518,7 @@ def integrated_expert_answer(question, report, response, state):
             if isinstance(value, str) and value:
                 lines.append(value)
 
-    if preferred:
+    if preferred and (broad or management):
         lines.append(
             "راهکار مدیریتی مشروط گزارش: " + str(preferred)
         )
@@ -514,7 +536,7 @@ def integrated_expert_answer(question, report, response, state):
         "فتوسنتز", "تعرق", "تنش", "چرا"
     )
 
-    if any(cue in q for cue in sensitivity_cues):
+    if broad or any(cue in q for cue in ("حساسیت","مقایسه","راهکار","اولویت","اثر تغییر")):
 
         option = sensitivity.get(
             "preferred_conditional_option"
@@ -624,35 +646,90 @@ def respond(
     if not isinstance(report, dict):
         raise TypeError("report must be a dictionary")
 
-    if not isinstance(question, str) or not question.strip() or len(question)>1000:
+    if not isinstance(question, str) or not question.strip() or len(question)>12000:
         raise TypeError("question must be a string")
 
-    from .scientific_dialogue import language_profile
+    from .scientific_dialogue import (
+        language_profile, contextual_semantic_profile, context_reference_profile,
+        build_conversation_plan, conversation_answer_coverage,
+    )
+    from .dialogue_context import (
+        effective_text, apply_resolution, control_response, update_session,
+        clear_context, current_epoch,
+    )
+    from .dialogue_focus import focused_answer, answer_without_reading, select_visible_answer
+    from .dialogue_finalization import finalize_delivery
+    from .dialogue_layers import prepare_utterance, dialogue_control
 
     original_question = question
-    from .dialogue_layers import prepare_utterance
+    # Retain message punctuation and line breaks through the discourse parser.
     question, utterance = prepare_utterance(question)
     language = language_profile(question)
     language["utterance"] = utterance
-    question = language["normalized"]
-
     state = prepare_session(report, session)
+    semantics = contextual_semantic_profile(question, state)
+    question = semantics["normalized"]
 
-    from .scientific_dialogue import (
-        contextual_semantic_profile
-    )
+    # Social dialogue must not reset or accidentally rerun a scientific model.
+    if not (_single_request or _repair_pass):
+        social_reference = {"resolved": question, "entities": [], "followup": False}
+        social_plan = build_conversation_plan(original_question, semantics, social_reference)
+        social = dialogue_control(question, state, social_plan, social_reference,
+                                  original=original_question)
+        if social is not None:
+            return finalize_delivery(original_question, social)
 
-    semantics = contextual_semantic_profile(
-        question, state
+    resolution = effective_text(original_question, question, state, report)
+    if resolution["resolved"] != question:
+        semantics = contextual_semantic_profile(resolution["resolved"], state)
+    reference = apply_resolution(
+        context_reference_profile(semantics["normalized"], state, semantics),
+        semantics, resolution
     )
+    control = control_response(resolution)
+    if control is not None:
+        plan = build_conversation_plan(original_question, semantics, reference)
+        control.update(conversation_plan=plan, language_profile=language,
+                       reference_profile=reference, semantic_profile=semantics,
+                       utterance_profile=utterance, recommendations_fa=[])
+        update_session(state, resolution, control, original_question, append=True)
+        return finalize_delivery(original_question, {
+            "response": control, "session": state,
+            "automatic_execution": False, "actuator_commands": [],
+        })
 
-    from .scientific_dialogue import (
-        context_reference_profile
-    )
+    if report.get("conversation_only"):
+        plan = build_conversation_plan(original_question, semantics, reference)
+        from .adaptive_dialogue_style import build_style_profile, apply_style_to_plan
+        plan = apply_style_to_plan(plan, build_style_profile(original_question, plan, state))
+        response = answer_without_reading(resolution, report, plan, state)
+        response = select_visible_answer(response, plan)
+        response.update(conversation_plan=plan, language_profile=language,
+                        reference_profile=reference, semantic_profile=semantics,
+                        utterance_profile=utterance)
+        update_session(state, resolution, response, original_question, append=True)
+        return finalize_delivery(original_question, {
+            "response": response, "session": state,
+            "automatic_execution": False, "actuator_commands": [],
+        })
 
-    reference = context_reference_profile(
-        question, state, semantics
+    # The resolver's explicit decision has precedence over all legacy
+    # retrieval layers. They remain useful for longer, non-explicit queries.
+    authoritative_context = bool(
+        resolution["reference_resolved"] or resolution["new_context"] or
+        resolution["correction"] or resolution["focus"] or resolution["current_only"]
     )
+    if resolution["scope"]["mismatch"]:
+        plan = build_conversation_plan(original_question, semantics, reference)
+        response = focused_answer(resolution, report, plan)
+        response.update(conversation_plan=plan, language_profile=language,
+                        reference_profile=reference, semantic_profile=semantics,
+                        utterance_profile=utterance)
+        update_session(state, resolution, response, original_question, append=True)
+        return finalize_delivery(original_question, {
+            "response": response, "session": state,
+            "automatic_execution": False, "actuator_commands": [],
+        })
 
     from .conversation_navigation import (
         resolve_navigation,
@@ -669,9 +746,8 @@ def respond(
 
     reference["navigation"] = navigation
 
-    state = apply_navigation_context(
-        state, reference, navigation
-    )
+    if not authoritative_context:
+        state = apply_navigation_context(state, reference, navigation)
 
 
     from .semantic_memory import resolve_memory
@@ -680,7 +756,7 @@ def respond(
         original_question, state, reference
     )
 
-    if navigation["clear_context"] or (
+    if authoritative_context or navigation["clear_context"] or (
         navigation["mode"] == "resume"
         and navigation["selected_thread"]
     ):
@@ -692,7 +768,7 @@ def respond(
 
     reference["semantic_memory"] = memory
 
-    if memory["resolution"] == "retrieved_context":
+    if not authoritative_context and memory["resolution"] == "retrieved_context":
         state["previous_topics"] = list(
             memory["inherited_topics"]
         )
@@ -715,19 +791,38 @@ def respond(
     )
 
     ambiguity = interpret_ambiguity(
-        original_question,
+        semantics["normalized"],
         reference,
         semantics,
         state
     )
 
+    # A user-confirmed reference is not ambiguous merely because an older
+    # topic had a similar score. Quantity ambiguity remains independent.
+    if resolution["reference_resolved"]:
+        ambiguity["issues"] = [
+            issue for issue in ambiguity["issues"]
+            if issue.get("kind") not in {"competing_context", "existing_reference_ambiguity"}
+        ]
+        ambiguity["material_ambiguity"] = any(
+            issue.get("material") for issue in ambiguity["issues"]
+        )
     reference["ambiguity_intelligence"] = ambiguity
 
-    state = adapt_ambiguity_context(
-        state, reference, ambiguity
-    )
+    if not authoritative_context:
+        state = adapt_ambiguity_context(state, reference, ambiguity)
 
-    if reference["crop_changed"]:
+    if authoritative_context:
+        expanded = resolution["resolved"]
+
+        # Explicit topic/crop corrections cannot accidentally re-use the
+        # model route of a different question.
+        if resolution["new_context"] or resolution["correction"]:
+            state.update(previous_topic=None, previous_topics=[],
+                         previous_model_topics=[], previous_physiological_domains=[],
+                         scenario_ids=[], research_keys=[], study_topic=False,
+                         reason_topic=False)
+    elif reference["crop_changed"]:
         state.update(
             previous_topic=None,
             previous_topics=[],
@@ -774,6 +869,7 @@ def respond(
         conversation_answer_coverage
     )
 
+    reference["resolved"] = expanded
     conversation_plan = build_conversation_plan(
         original_question, semantics, reference
     )
@@ -798,16 +894,6 @@ def respond(
         coordinate_dialogue,
         coordinate_execution_requests
     )
-
-    conversation_plan = coordinate_dialogue(
-        original_question,
-        semantics,
-        reference,
-        conversation_plan,
-        state
-    )
-
-
 
     from .pragmatic_intelligence import (
         interpret_pragmatics,
@@ -836,6 +922,15 @@ def respond(
     conversation_plan = adapt_ambiguity_plan(
         conversation_plan, ambiguity
     )
+    conversation_plan = coordinate_dialogue(
+        original_question, semantics, reference, conversation_plan, state
+    )
+    # Style is controlled by the explicit instruction after all coordination.
+    conversation_plan = apply_style_to_plan(conversation_plan, adaptive_style)
+    from .adaptive_dialogue_style import persistent_style
+    state["style_preferences"] = persistent_style({
+        **state, "turns": [*state["turns"], {"question": original_question}]
+    })
 
 
 
@@ -866,15 +961,6 @@ def respond(
     )
 
 
-    from .dialogue_layers import dialogue_control
-    control = dialogue_control(question, state, conversation_plan, reference)
-    if control is not None and not (_single_request or _repair_pass):
-        from .dialogue_finalization import finalize_delivery
-        return finalize_delivery(
-            original_question,
-            (control)
-        )
-
     from .scientific_dialogue import (
         executable_conversation_requests
     )
@@ -888,52 +974,75 @@ def respond(
     )
 
     if not reasoning_policy["allow_independent_execution"]:
-        execution = []
+        execution = {**execution, "mode": "integrated", "requests": [],
+                     "reason": "reasoning_dependency"}
+    if _single_request or _repair_pass:
+        execution = {**execution, "mode": "integrated", "requests": [],
+                     "reason": "child_request"}
 
     if (
         not _single_request
         and execution["mode"] == "multi_request"
     ):
-        from .dialogue_finalization import finalize_delivery
-        return finalize_delivery(
-            original_question,
-            (execute_conversation_requests(
-            original_question,
-            report,
-            state,
-            language,
-            semantics,
-            reference,
-            conversation_plan,
-            execution
-        ))
+        outcome = execute_conversation_requests(
+            original_question, report, state, language, semantics,
+            reference, conversation_plan, execution
         )
+        update_session(outcome["session"], resolution, outcome["response"],
+                       original_question)
+        return finalize_delivery(original_question, outcome)
 
     from .scenario_review import numeric_question
     from .research_context import specialized
-    text = normalize(question)
     from .model_selection import select_problem
-    # Resolve the current problem before a numeric scenario, rather than
-    # inheriting the primary route of the original report.
-    active_topics = identify_topics(normalize(expanded))
-    routing = select_problem(report,active_topics or state.get("previous_model_topics") or [])
+    from .evidence_dialogue import GROUPS, MODEL_TOPICS
+
+    text = normalize(expanded)
+    # The same explicitly resolved topics drive both the numeric request
+    # and final reply. Management-only topic names are not model contracts.
+    active_topics = list(dict.fromkeys([
+        *reference.get("topics", []), *identify_topics(text),
+        *(name for name, words in GROUPS.items()
+          if any(normalize(word) in text for word in words)),
+        *(name for name, words in MODEL_TOPICS.items()
+          if any(normalize(word) in text for word in words)),
+    ]))
+    if not active_topics and not authoritative_context and reference.get("followup"):
+        active_topics = state.get("previous_model_topics") or []
+    routing = select_problem(report, active_topics)
     state["_active_model_route"] = routing["primary"]
-    research = specialized(text,report,state)
-    response = numeric_question(normalize(expanded),report,state) if not research or any(x.isdigit() for x in text) else None
-    if response is None:
-        response = evidence_response(question,expanded,report,state)
-    if research:
-        if response and (response.get("scenario_ids") or response.get("numeric_scenario") or response.get("model_topics")):
-            response = dict(response)
-            response["answer_fa"] = "\n".join(dict.fromkeys((research["answer_fa"]+"\n"+response["answer_fa"]).splitlines()))
-            response["sources"]=research["sources"]
-        else:
-            response = research
+    response = focused_answer(resolution, report, conversation_plan)
+    direct_answer = response is not None
+    if not direct_answer:
+        research = specialized(text, report, state)
+        quantity_trace = {}
+        # A calculation uses only this utterance's values and explicitly
+        # requested hypothetical conditions, not unrelated old turns.
+        response = numeric_question(
+            text, report, state,
+            use_previous=resolution["allow_previous_conditions"],
+            quantity_trace=quantity_trace,
+        ) if not research or any(x.isdigit() for x in text) else None
+        if response is not None:
+            response["scenario_quantity_review"] = quantity_trace
+        is_scenario = bool(response and response.get("intent") == "numeric_scenario")
+        if response is None:
+            response = evidence_response(question, expanded, report, state)
+        if research and not is_scenario:
+            if response and (response.get("scenario_ids") or response.get("numeric_scenario") or response.get("model_topics")):
+                response = dict(response)
+                response["answer_fa"] = "\n".join(dict.fromkeys((research["answer_fa"]+"\n"+response["answer_fa"]).splitlines()))
+                response["sources"] = research["sources"]
+            else:
+                response = research
+        elif not research:
+            state.update(research_keys=[], study_topic=False, reason_topic=False)
+        # A hypothetical result is never blended with the original snapshot's
+        # physiological diagnosis. General questions still get full analysis.
+        if not is_scenario:
+            response = integrated_expert_answer(expanded, report, response, state)
     else:
-        state.update(research_keys=[],study_topic=False,reason_topic=False)
-    response = integrated_expert_answer(
-        expanded, report, response, state
-    )
+        state.update(research_keys=[], study_topic=False, reason_topic=False)
     quality = review_answer(response)
 
     if not quality["valid"]:
@@ -948,6 +1057,8 @@ def respond(
         normalize(expanded)
     )
 
+    if active_topics:
+        state["previous_model_topics"] = list(dict.fromkeys(active_topics))
     if topics:
         state["previous_topics"] = list(topics)
         state["previous_topic"] = (
@@ -955,16 +1066,17 @@ def respond(
         )
 
     from .model_selection import select_problem,NAMES
-    problem=select_problem(report,[*topics,*(response.get("model_topics") or state.get("previous_model_topics") or [])])
+    problem=select_problem(report,[*active_topics,*topics,*(response.get("model_topics") or [])])
     response["problem_model_selection"]=problem
-    if problem["topics"]:
+    if problem["topics"] and not direct_answer and response.get("intent") != "numeric_scenario":
         primary=problem["primary"]
         name=NAMES.get(primary,primary)
         response["answer_fa"] += "\nمدل اصلی این پرسش: "+name
         if problem["safety_fallback"]:
             response["answer_fa"] += "؛ تعارض شواهد، توصیه قطعی مشترک را محدود می‌کند."
     causal=(report.get("model_selection") or {}).get("causal") or {}
-    if any(word in text for word in ("علت","چرا","عامل محدود","why","cause")):
+    if (not direct_answer and response.get("intent") != "numeric_scenario"
+            and any(word in text for word in ("علت","چرا","عامل محدود","why","cause"))):
         from .causal import intervention_lines
         extra=intervention_lines(causal)
         if extra:
@@ -981,7 +1093,8 @@ def respond(
         conversation_plan,
         reference,
         allow_repair=not (
-            _repair_pass or _single_request
+            _repair_pass or _single_request or direct_answer
+            or response.get("intent") == "numeric_scenario"
         )
     )
 
@@ -1010,12 +1123,14 @@ def respond(
         "normalized_question": question,
         "language_intents": language["intents"],
         "resolved_question": expanded,
+        "model_topics": response.get("model_topics") or active_topics,
         "intent": response.get("intent"),
         "topics": list(topics),
         "answer_fa": response.get("answer_fa")
     })
 
     state["turns"] = state["turns"][-MAX_TURNS:]
+    update_session(state, resolution, response, original_question)
 
     response["conversation_execution"] = {
         "mode": "integrated",
@@ -1035,11 +1150,16 @@ def respond(
     response = annotate_ambiguity_response(
         response, ambiguity
     )
+    # An ambiguity warning is meaningful when it concerns the current
+    # question, not an already-resolved reference from conversation history.
+    if response.get("requires_clarification"):
+        response.setdefault("clarification_fa", response["answer_fa"])
 
     from .dialogue_coherence import finalize_dialogue_coherence
     response = finalize_dialogue_coherence(
         original_question, response, conversation_plan
     )
+    response = select_visible_answer(response, conversation_plan)
     from .dialogue_finalization import finalize_delivery
     return finalize_delivery(
         original_question,
@@ -1134,7 +1254,7 @@ def normalize_question(question, locale):
         return question
     normalized = normalize(question)
     cues = [topic for topic,words in QUERY_CUES.items() if any(word in normalized for word in words)]
-    return (question[:max(1,1000-1-len(" ".join(cues)))]+" "+" ".join(cues)).strip() if cues else question
+    return (question[:max(1,12000-1-len(" ".join(cues)))]+" "+" ".join(cues)).strip() if cues else question
 
 # Localized presentation of the actual engine evidence. The Persian expert
 # narrative remains available verbatim; this is not an ungrounded translation.

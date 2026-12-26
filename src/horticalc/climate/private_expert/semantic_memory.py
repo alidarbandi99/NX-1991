@@ -170,6 +170,11 @@ def strings(value):
     ]
 
 
+def entity_names(value):
+    from .dialogue_context import ENTITY_LABELS, entity_keys
+    return [ENTITY_LABELS[k] for k in entity_keys(value)]
+
+
 def turn_record(turn, index):
     question = normalize_text(
         turn.get("question")
@@ -184,7 +189,7 @@ def turn_record(turn, index):
         turn.get("answer_fa") or ""
     )
 
-    entities = strings(
+    entities = entity_names(
         turn.get("semantic_entities")
     )
 
@@ -231,6 +236,8 @@ def build_memory_index(session):
         turn_record(turn, index)
         for index, turn in enumerate(turns)
         if isinstance(turn, dict)
+        and turn.get("context_epoch", 0) == session.get("context_epoch", 0)
+        and turn.get("intent") not in ("dialogue_control", "clarification", "scope_mismatch")
     ]
 
     for index, record in enumerate(records):
@@ -251,7 +258,8 @@ def build_memory_index(session):
             if shared and (
                 record["numbers"]
                 or record["entities"]
-            ):
+            ) and (not record["crops"] or not older["crops"] or
+                   set(record["crops"]).intersection(older["crops"])):
                 older["corrected"] = True
 
     return records
@@ -325,7 +333,7 @@ def memory_candidates(question, session, reference):
     query_tokens = Counter(tokenize(text))
     query_concepts = extract_concepts(text)
 
-    query_entities = set(strings(
+    query_entities = set(entity_names(
         reference.get("entities")
     ))
 

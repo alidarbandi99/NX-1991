@@ -23,12 +23,12 @@ export function selectModels(data){
 }
 // A remote request can only receive complete turns from its own in-memory log.
 // Count UTF-8 bytes conservatively, reserving room for instruction and completion.
-export function onlineContext(rows,text,reserved=0){
+export function onlineContext(rows,text,reserved=0,capacity=2048,completion=384){
   const bytes=new TextEncoder();
-  let budget=2048-384-256-reserved-bytes.encode(text).length;
+  let budget=capacity-completion-256-reserved-bytes.encode(text).length;
   if(budget<0)throw Error("tooLong");
   const messages=[];
-  for(let i=rows.length-2;i>=0&&messages.length<6;i-=2){
+  for(let i=rows.length-2;i>=0;i-=2){
     const user=rows[i],reply=rows[i+1];
     if(user?.role!=="user"||reply?.role!=="assistant")break;
     const cost=bytes.encode(user.content).length+bytes.encode(reply.content).length+32;
@@ -38,7 +38,7 @@ export function onlineContext(rows,text,reserved=0){
   }
   if(rows.length&&!messages.length){
     const last=rows.slice(-2);
-    if(budget<240||last[0]?.role!=="user"||last[1]?.role!=="assistant")throw Error("tooLong");
+    if(budget<240||last[0]?.role!=="user"||last[1]?.role!=="assistant")return [];
     const limit=Math.floor((budget-48)/8);
     for(const entry of last){
       const chars=Array.from(entry.content);
@@ -73,7 +73,7 @@ async function readReply(response,signal,allowed,partial){
     const piece=choice.delta?.content;
     if(choice.index>0||choice.delta?.tool_calls||choice.delta?.function_call||finish)throw Error("response");
     if(piece!=null){
-      if(typeof piece!=="string"||answer.length+piece.length>8000)throw Error("response");
+      if(typeof piece!=="string"||answer.length+piece.length>100000)throw Error("response");
       answer+=piece;
       if(model&&piece)partial(answer);
     }
@@ -113,7 +113,7 @@ async function json(path,signal,payload,partial){
   }
   return payload?readReply(response,signal,payload.models,partial):response.json();
 }
-export async function availableModels(signal){
+export async function availableModels(signal,withCapacity=false){
   signal.throwIfAborted();
   const task=new AbortController(),abort=()=>task.abort();
   const timer=setTimeout(abort,8000);
@@ -122,7 +122,9 @@ export async function availableModels(signal){
     let response;
     try{response=await json("models",task.signal);}
     catch(error){if(task.signal.aborted||(!(error instanceof TypeError)&&!error.retryable))throw error;response=await json("models",task.signal);}
-    return selectModels(response.data);
+    const ids=selectModels(response.data);
+    if(!withCapacity)return ids;
+    return {ids,capacity:Math.min(...response.data.filter(m=>ids.includes(m.id)).map(m=>m.context_length))};
   }
   finally{clearTimeout(timer);signal.removeEventListener("abort",abort);}
 }
@@ -150,7 +152,7 @@ export function mountChat(root,i18n,local,assistant,api){
   modes.className="cl-ai-modes";modes.append(offline,online,future);
   const chat=element("section"),log=element("div"),status=element("p"),question=element("textarea");
   chat.className="cl-free-chat";log.setAttribute("role","log");status.setAttribute("role","status");
-  question.dir="auto";question.rows=1;question.maxLength=1000;question.enterKeyHint="send";
+  question.dir="auto";question.rows=1;question.maxLength=12000;question.enterKeyHint="send";
   const send=element("button","submitChat"),stop=element("button","stop"),clear=element("button","erase");
   const composer=element("div"),notice=element("small","sharing"),options=element("div");
   composer.className="cl-compose";
@@ -182,7 +184,7 @@ export function mountChat(root,i18n,local,assistant,api){
   const history=()=>histories[Number(remote)];
   function render(){
     log.replaceChildren();
-    for(const {role,content,recommendations,source,speech} of history()){
+    for(const {role,content,recommendations,source,speech,detail,languageModel} of history()){
       const n=element(role==="user"?"strong":"p");n.dir="auto";n.textContent=content;log.append(n);
       if(role==="assistant")log.append(voice.playback(speech||content));
       if(recommendations?.length){
@@ -190,6 +192,11 @@ export function mountChat(root,i18n,local,assistant,api){
         for(const recommendation of recommendations){const li=element("li");li.textContent=recommendation;list.append(li);}
         log.append(list);
       }
+      if(detail&&detail!==content){const full=element("details"),title=element("summary"),body=element("p");
+        title.textContent=i18n.getLocale()==="fa"?"جزئیات کامل پاسخ":"Full answer";body.dir="auto";body.textContent=detail;full.append(title,body,voice.playback(detail));log.append(full);}
+      if(languageModel){const extra=element("section"),label=element("strong"),body=element("p");
+        label.textContent=i18n.getLocale()==="fa"?"توضیح تکمیلی مدل زبانی محلی":"Local language model explanation";
+        body.dir="auto";body.textContent=languageModel;extra.append(label,body,voice.playback(languageModel));log.append(extra);}
       if(source){const details=element("details");const heading=element("summary");heading.textContent=t("scientificSource");const original=element("p");original.dir="rtl";original.textContent=source;details.append(heading,original);log.append(details);}
     }
     clear.hidden=!history().length;
@@ -213,19 +220,29 @@ export function mountChat(root,i18n,local,assistant,api){
   }
   async function askOnline(user,signal,partial){
     const context=onlineClimateContext(assistant.context());
-    const previous=onlineContext(histories[1],user.content,new TextEncoder().encode(context).length);
-    const ids=models??await availableModels(signal);
+    const catalog=models??await availableModels(signal,true);
+    models=catalog;
+    const ids=catalog.ids;
+    const instruction="Answer naturally in the user's language. Follow their requested depth. Think independently, give practical and conditional advice with partial data, explain alternatives and distinguish hypotheses from measured values. Never invent measurements or sources. No equipment control or app access. "+context;
+    const reserved=new TextEncoder().encode(instruction).length;
+    const inputSize=new TextEncoder().encode(user.content).length;
+    const remaining=catalog.capacity-reserved-inputSize-256;
+    if(remaining<128)throw Error("tooLong");
+    const completion=Math.max(128,Math.min(4096,Math.floor(remaining*0.65)));
+    const previous=onlineContext(histories[1],user.content,reserved,catalog.capacity,completion);
     signal.throwIfAborted();
-    const result=await json("chat/completions",signal,{models:ids,stream:true,temperature:0.3,max_tokens:384,
-      messages:[{role:"system",content:"Reply concisely in the user's language. Explain uncertainty. Never invent measurements or sources. No equipment control or app access. "+context},...previous,user]},partial);
+    const result=await json("chat/completions",signal,{models:ids,stream:true,temperature:0.3,max_tokens:completion,
+      messages:[{role:"system",content:instruction},...previous,user]},partial);
     const choice=result.choices?.[0],answer=choice?.message?.content;
-    if(result.choices?.length!==1||choice?.message?.tool_calls||choice?.message?.function_call||!ids.includes(result.model)||typeof answer!=="string"||!answer.trim()||answer.length>8000||
+    if(result.choices?.length!==1||choice?.message?.tool_calls||choice?.message?.function_call||!ids.includes(result.model)||typeof answer!=="string"||!answer.trim()||answer.length>100000||
       !["stop","length"].includes(choice.finish_reason))throw Error("response");
     return {answer,model:result.model+(choice.finish_reason==="length"?" …":"")};
   }
   send.onclick=async()=>{
+    if(job)return;
+    voice.finishDraft();
     const text=question.value.trim();
-    if(job||!text)return;
+    if(!text)return;
     voice.cancel();
 
     const user={role:"user",content:text},task=job=new AbortController();
@@ -240,35 +257,38 @@ export function mountChat(root,i18n,local,assistant,api){
       let result;
       if(remote)result=await askOnline(user,task.signal,preview);
       else {
-        const snapshot=assistant.context(),reading=snapshot?.report?.reading;
-        if(!reading) {
-          const message=i18n.getLocale()==="fa"?"ابتدا قرائت اقلیم را در تنظیمات ثبت کنید.":"Enter a climate reading in settings first.";
-          result={answer:message,model:"Climate"};
-        }else{
-          const key=JSON.stringify(reading);
-          if(expertReading!==key){expertReading=key;expertSession=null;}
-          const outcome=await api.postJson("/climate/expert-question",{
-            reading,question:text.slice(0,1000),session:expertSession,locale:i18n.getLocale()
-          },t("fallback"),{signal:task.signal});
-          task.signal.throwIfAborted();
-          if(JSON.stringify(assistant.context()?.report?.reading)!==key)throw Error("readingChanged");
-          expertSession=outcome.session;
-          result={answer:outcome.answer??outcome.answer_fa,speech:i18n.getLocale()==="fa"?outcome.answer_speech_fa:null,model:"Climate & Physiology",recommendations:outcome.recommendations,source:i18n.getLocale()!=="fa"?outcome.answer_fa:null};
-          // Optional local language model adds natural-language explanation only
-          // after the scientific engine has supplied its grounded answer.
-          if(i18n.getLocale()!=="fa"&&assistant.getFile()){
-            try{
-              const explanation=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),
-                {...snapshot,groundedAnswer:outcome.answer_fa}),task.signal,progress);
-              result.answer+="\n\n"+explanation.answer;
-            }catch(error){task.signal.throwIfAborted();}
-          }
+        const snapshot=assistant.context(),reading=snapshot?.report?.reading??null;
+        const key=JSON.stringify(reading);
+        expertReading=key;
+        const outcome=await api.postJson("/climate/expert-question",{
+          reading,question:text,session:expertSession,locale:i18n.getLocale()
+        },t("fallback"),{signal:task.signal});
+        task.signal.throwIfAborted();
+        if(JSON.stringify(assistant.context()?.report?.reading??null)!==key)throw Error("readingChanged");
+        expertSession=outcome.session;
+        const isFa=i18n.getLocale()==="fa";
+        const brief=isFa?outcome.answer_brief_fa:null;
+        result={answer:brief??outcome.answer??outcome.answer_fa,
+          detail:brief?outcome.answer_fa:null,
+          speech:isFa?(brief?outcome.answer_speech_brief_fa:outcome.answer_speech_fa):null,
+          model:"Climate & Physiology",recommendations:outcome.recommendations,
+          source:!isFa&&outcome.answer!==outcome.answer_fa?outcome.answer_fa:null};
+        // The user-installed language model is an optional dialogue partner.
+        // Its output is distinct from the numerical expert result and never
+        // changes that result, its stored conditions, or control signals.
+        const ordinary=!["dialogue_control","clarification","direct_observation","numeric_scenario"].includes(outcome.intent);
+        if(ordinary&&assistant.getFile()){
+          try{
+            const context={...snapshot,groundedAnswer:outcome.answer_fa};
+            const explanation=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),context),task.signal,progress);
+            if(typeof explanation.answer==="string"&&explanation.answer.trim())result.languageModel=explanation.answer.trim();
+          }catch(error){task.signal.throwIfAborted();}
         }
       }
       if(task!==job)return;
       task.signal.throwIfAborted();
       const rows=history();
-      rows.push(user,{role:"assistant",content:result.answer,recommendations:result.recommendations,source:result.source,speech:result.speech});
+      rows.push(user,{role:"assistant",content:result.answer,recommendations:result.recommendations,source:result.source,speech:result.speech,detail:result.detail,languageModel:result.languageModel});
       if(rows.length>24)rows.splice(0,2);
       question.value="";status.textContent=(remote?"":"AGRINEST ")+result.model;
     }catch(error){if(task===job){models=null;failed(task.signal.aborted?Error("timeout"):error);}}

@@ -282,7 +282,7 @@ QUESTION_FIELDS={
     "co2_ppm":("دی اکسید کربن|co2|co₂",0,10000,"CO₂","ppm"),
 }
 
-def numeric_question(text,report,state):
+def numeric_question(text,report,state, *, use_previous=None, quantity_trace=None):
     import re
     from ..climate_monitor import climate_reading
     from math import isfinite
@@ -302,40 +302,30 @@ def numeric_question(text,report,state):
     def response(line,**details):
         return dict(answer_fa=line,intent="numeric_scenario",evidence_source="scenario_review",
                     automatic_execution=False,actuator_commands=[],**details)
-    changes={}
-    occupied=[]
-    for key,(terms,low,high,label,unit) in QUESTION_FIELDS.items():
-        pattern=r"(?<!\w)(?:"+terms+r")(?![a-z])\s*(?:(?:رو|را|از|روی|برابر|به|تا|بشه|شود|بذار|at|to|is|=|:)\s*){0,3}([+-]?\d+(?:\.\d+)?)"
-        for match in re.finditer(pattern,text):
-            if any(a<=match.start()<b for a,b in occupied):
-                continue
-            occupied.append(match.span())
-            value=float(match.group(1))
-            tail=text[match.end():].lstrip()
-            if key=="ppfd_umol_m2_s" and re.match("لوکس|lux",tail):
-                return response("برای تبدیل لوکس به PPFD، طیف نور را مشخص کنید یا PPFD را بنویسید.")
-            interval=re.match(r"(?:درجه|درصد|٪|%|ppm|°c)?\s*(?:به|تا|to)\s*([+-]?\d+(?:\.\d+)?)",tail)
-            direction=re.match(r"(?:درجه|درصد|٪|%|ppm|°c)?\s*(کمتر|بیشتر|زیاد|کم|بالا|پایین|کاهش|افزایش)",tail)
-            if interval:
-                value=float(interval.group(1))
-            elif direction:
-                base=previous.get(key,original.get(key))
-                if base is None:
-                    return response(f"مقدار اولیهٔ {label} چند {unit} است؟")
-                if key!="rh_percent" and any(w in direction.group() for w in ("درصد","٪","%")):
-                    value*=base/100
-                value=base+(-value if direction[1] in ("کمتر","کم","پایین","کاهش") else value)
-            if key in changes or not low<=value<=high:
-                return response(f"برای {label} یک مقدار بین {low:g} و {high:g} {unit} وارد کنید.")
-            changes[key]=value
-    if not changes and not (previous and any(w in text for w in ("همین","قبلی","چرا","چقدر","تعرق","فتوسنتز","vpd"))):
+    if use_previous is False:
+        previous = {}
+    from .dialogue_quantities import parse_changes
+    parsed = parse_changes(text, QUESTION_FIELDS, previous, original)
+    if quantity_trace is not None:
+        quantity_trace.update(parsed)
+    if parsed["errors"]:
+        # A mixed invalid request cannot partially alter the stored scenario.
+        return response("\n".join(dict.fromkeys(e["message_fa"] for e in parsed["errors"])),
+                        scenario_input_review=parsed, requires_clarification=True)
+    changes=parsed["changes"]
+    followup = (
+        use_previous is True or
+        (use_previous is None and any(w in text for w in
+          ("همین","قبلی","چرا","چقدر","تعرق","فتوسنتز","vpd")))
+    )
+    if not changes and not (previous and followup):
         return None
     values={**previous,**changes}
-    state["conditions"]=values
     scenario={**original,**values}
     def physics(s):
         return climate_reading(s["air_temp_c"],s["rh_percent"],s.get(T))
     current,before=physics(scenario),physics(original)
+    state["conditions"]=values
     lines=["سناریوی فرضی با "+"، ".join(f"{QUESTION_FIELDS[k][3]} {v:g} {QUESTION_FIELDS[k][4]}" for k,v in values.items())]
     lines.append(f"VPD هوا از {before['air_vpd_kpa']:.3f} به {current['air_vpd_kpa']:.3f} kPa می‌رسد.")
     if current["leaf_vpd_kpa"] is not None:
@@ -343,7 +333,8 @@ def numeric_question(text,report,state):
     if current["leaf_condensation_possible"]:
         lines.append("در این دمای برگ احتمال میعان وجود دارد. دمای سطح و رطوبت را هم‌زمان بررسی کنید.")
     result=dict(conditions=values,air_vpd_kpa=current["air_vpd_kpa"],leaf_vpd_kpa=current["leaf_vpd_kpa"],
-                condensation=current["leaf_condensation_possible"],mode=out["mode"])
+                condensation=current["leaf_condensation_possible"],mode=out.get("mode","physical_only"),
+                input_provenance=parsed["trace"],time_basis="conditional_scenario")
     replay=out.get("replay_input")
     route=state.get("_active_model_route") or report.get("model_selection",{}).get("selected")
     if report.get("model_selection",{}).get("execution_plan",{}).get("blocked_by_conflicts"):
@@ -368,10 +359,14 @@ def numeric_question(text,report,state):
         solved=solve_energy(parameters)
         result.update(mode="energy",solver_status=solved["status"])
         if solved["status"]=="converged":
-            base=get(report,BASE+".coupled_energy.solution")
-            change=solved["physiology"][A]-base["physiology"][A]
-            result["delta"]={T:solved[T]-base[T],A:change,E:(solved["physiology"]["transpiration_mmol_m2_s"]-base["physiology"]["transpiration_mmol_m2_s"])/1000}
-            lines.append(f"با حل مجدد انرژی، دمای برگ {solved[T]:.2f} °C و تغییر جذب خالص {change:+.3g} µmol/m²/s است.")
+            base=get(report,BASE+".coupled_energy.solution") or {}
+            result["values"] = {T: solved[T], A: solved["physiology"][A]}
+            if base.get("status") == "converged":
+                change=solved["physiology"][A]-base["physiology"][A]
+                result["delta"]={T:solved[T]-base[T],A:change,E:(solved["physiology"]["transpiration_mmol_m2_s"]-base["physiology"]["transpiration_mmol_m2_s"])/1000}
+                lines.append(f"با حل مجدد انرژی، دمای برگ {solved[T]:.2f} °C و تغییر جذب خالص {change:+.3g} µmol/m²/s است.")
+            else:
+                lines.append(f"در این سناریو، مدل انرژی دمای برگ {solved[T]:.2f} °C و جذب خالص {solved['physiology'][A]:.3g} µmol/m²/s را برآورد می‌کند. حل مبنا برای محاسبه اختلاف موجود نیست.")
         else:
             lines.append("در فرض جدید توازن معتبر برگ به دست نیامد.")
     elif route=="leaf" and out.get("leaf_inputs") and not result["condensation"]:

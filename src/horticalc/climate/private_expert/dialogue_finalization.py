@@ -395,6 +395,10 @@ def finalize_delivery(question, outcome):
                 speech_text(answer)
             )
 
+        brief = response.get("answer_brief_fa")
+        if isinstance(brief, str) and brief.strip():
+            response["answer_speech_brief_fa"] = speech_text(brief)
+            response["answer_detail_fa"] = answer
         response["answer_preservation"] = (
             numeric_preservation(
                 answer,

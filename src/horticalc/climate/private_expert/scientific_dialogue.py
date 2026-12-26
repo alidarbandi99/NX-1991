@@ -59,6 +59,31 @@ PERSIAN_ALIASES = {
     "چقد": "چقدر",
     "چن": "چند",
     "چندتا": "چند",
+    "میفهمم": "می فهمم",
+    "نفهمیدم": "متوجه نشدم",
+    "چراشو": "علت آن را",
+    "دلیلشو": "دلیل آن را",
+    "چطوریه": "چگونه است",
+    "بهترش کنم": "بهبود بدهم",
+    "کمش کنم": "کاهش بدهم",
+    "زیادش کنم": "افزایش بدهم",
+    "ببرم بالا": "افزایش بدهم",
+    "بیارم پایین": "کاهش بدهم",
+    "حسابشو بکن": "محاسبه کن",
+    "یعنی چی": "یعنی چه",
+    "چیه داستان": "موضوع چیست",
+    "دمای توی گلخانه": "دمای هوا",
+    "رطوبت توی گلخانه": "رطوبت هوا",
+    "دما برگ": "دمای برگ",
+    "دما ریشه": "دمای ریشه",
+    "سی او دوئه": "co2 است",
+    "وی پی دیه": "vpd است",
+    "روزنه هاش": "روزنه های آن",
+    "فتوسنتزش": "فتوسنتز آن",
+    "تعرقش": "تعرق آن",
+    "شوره": "شور است",
+    "بالاشه": "بالا است",
+    "پایینشه": "پایین است",
     "میشه": "می شود",
     "نمیشه": "نمی شود",
     "میکنه": "می کند",
@@ -97,7 +122,7 @@ PERSIAN_ALIASES = {
     "خشکه": "خشک است",
     "خیسه": "خیس است",
     "خوبه": "خوب است",
-    "بده": "بد است",
+    "خیلی بده": "خیلی بد است",
     "بالا ببرم": "افزایش بدهم",
     "پایین بیارم": "کاهش بدهم",
     "کم کنم": "کاهش بدهم",
@@ -542,11 +567,11 @@ SPOKEN_NUMBERS = {
 
 _UNIT_PATTERN = (
     r"(?:درجه(?:\s+سانتیگراد)?|"
-    r"درصد|%|ppm|پی پی ام|"
+    r"واحد درصد|درصد|٪|%|ppm|پی پی ام|"
     r"کیلوپاسکال|kpa|"
     r"میکرومول|µmol|umol|"
     r"لوکس|lux|"
-    r"ساعت|دقیقه|"
+    r"ساعت|دقیقه|ثانیه|"
     r"لیتر|میلی متر)"
 )
 
@@ -564,29 +589,8 @@ _SPOKEN_VALUE_PATTERN = re.compile(
 )
 
 def spoken_number_values(text):
-    def convert(match):
-        words = re.findall(
-            _NUMBER_WORD, match.group(1)
-        )
-        values = [SPOKEN_NUMBERS[x] for x in words]
-        total = 0
-        group = 0
-
-        for value in values:
-            if value == 1000:
-                total += max(group, 1) * 1000
-                group = 0
-            else:
-                group += value
-
-        total += group
-
-        if "نیم" in match.group(0):
-            total += 0.5
-
-        return str(total) + " "
-
-    return _SPOKEN_VALUE_PATTERN.sub(convert, text)
+    from .dialogue_quantities import normalize_spoken_quantities
+    return normalize_spoken_quantities(text)
 
 
 def semantic_segments(text):
@@ -652,7 +656,10 @@ def semantic_quantities(text):
 
 def contextual_semantic_profile(question, session=None):
     original = str(question)
-    text = spoken_number_values(normalize(original))
+    # Preserve clause boundaries erased by general whitespace normalization.
+    text = spoken_number_values(normalize(re.sub(r"[\r\n]+", "؛ ", original)))
+    from .dialogue_quantities import normalize_bare_quantity
+    text = normalize_bare_quantity(text)
     session = session if isinstance(session, dict) else {}
 
     segments = semantic_segments(text)
@@ -1627,13 +1634,6 @@ def executable_conversation_requests(
     if len(result["requests"]) < 2:
         return result
 
-    # Bound computation on mobile devices.
-    # Larger requests retain the integrated route.
-
-    if len(result["requests"]) > 6:
-        result["reason"] = "integrated_large_request"
-        return result
-
     result["mode"] = "multi_request"
     result["reason"] = "independent_requests"
 
@@ -2401,7 +2401,7 @@ def build_response_repair_requests(
             + REPAIR_OPERATION_PROMPTS[operation]
         )
 
-        if len(repair_question) > 1000:
+        if len(repair_question) > 12000:
             continue
 
         key = normalize(repair_question)

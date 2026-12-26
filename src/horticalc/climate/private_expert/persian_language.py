@@ -197,6 +197,9 @@ def numeric_signature(text):
 @lru_cache(maxsize=1024)
 def normalize_conversational_persian(text):
     original = canonical_characters(text)
+    # Chemical symbol, not a sensor value; leave every numerical quantity
+    # outside this exact technical alias unchanged.
+    original = re.sub(r"(?<!\w)سی او 2(?!\w)", "co2", original)
 
     result = PATTERN.sub(
         lambda m: ALIASES[m.group(0)],

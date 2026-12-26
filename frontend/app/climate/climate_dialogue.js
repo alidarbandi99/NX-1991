@@ -20,18 +20,21 @@ export function dialogue(text,locale,history,snapshot){
       Number.isFinite(r.stress)&&Number.isFinite(r.assessed)?"minutes outside "+r.stress+"/"+r.assessed:null,ref].filter(x=>x!=null).join(" ");
   });
   const language={fa:"Persian (فارسی)",de:"German",en:"English",es:"Spanish",nl:"Dutch",zh:"Chinese"}[locale]??locale;
-  const system="Reply briefly in "+language+". Use only given farm data. State uncertainty. Never invent numbers, sources or diagnoses. No equipment control. /no_think";
+  const system="Respond naturally in "+language+". Follow the user's requested scope and level of detail. Use general agronomic knowledge and explain plausible mechanisms, alternatives and actionable advice even when observations are incomplete. Distinguish user hypotheses from farm measurements and the specialized engine result. Never invent measured values or sources. Do not claim a calculation was performed when it was not. No equipment control.";
   const reading=snapshot?.report?.reading;
   const facts=reading?[reading.crop,reading.timestamp,snapshot.analysis?.model?.stage,...evidence,
     Number.isFinite(snapshot.report.physics?.leaf_dewpoint_margin_c)?
       "leaf minus dewpoint C "+snapshot.report.physics.leaf_dewpoint_margin_c:null,
     snapshot.analysis?.incomplete?"incomplete journal":null,
-    snapshot.groundedAnswer?"Specialized engine result: "+snapshot.groundedAnswer.slice(0,1500):null,
+    snapshot.groundedAnswer?"Specialized engine result: "+snapshot.groundedAnswer.slice(0,6000):null,
     snapshot.analysis?.lightMinutes&&Number.isFinite(snapshot.analysis.photons)?"light mol/m² "+snapshot.analysis.photons+" over "+snapshot.analysis.lightMinutes+" minutes":null
-  ].filter(Boolean).join("\n"):"";
+  ].filter(Boolean).join("\n"):(snapshot?.groundedAnswer?"Specialized engine result (general knowledge, no measured farm data): "+snapshot.groundedAnswer.slice(0,6000):"");
   // Only prune complete oldest pairs. Retain the current question and observations.
   const recent=history.slice(-6);
-  const turns=recent.map(m=>turn(m.role,m.content.length<=420?m.content:m.content.slice(0,260)+" … "+m.content.slice(-150)));
+  const turns=recent.map(m=>{
+    const value=m.role==="assistant"&&m.languageModel?m.content+"\nLocal language-model explanation: "+m.languageModel:m.content;
+    return turn(m.role,value.length<=1200?value:value.slice(0,650)+" … "+value.slice(-540));
+  });
   const prior=turns.join("");
   const prefix=turn("system",system+(facts?"\nObservations:\n"+facts:""));
   const suffix=turn("user",text)+"<|im_start|>assistant\n<think>\n\n</think>\n\n";
@@ -42,6 +45,8 @@ export function dialogue(text,locale,history,snapshot){
   if(facts){
     const small=turn("system",system+"\nPartial observations:\n"+facts.split("\n").slice(0,6).join("\n"));
     shorter.push(small+recent.slice(-2).map(m=>turn(m.role,m.content.slice(0,120))).join("")+suffix);
+    const compact=turn("system",system+(snapshot?.groundedAnswer?"\nSpecialized engine excerpt:\n"+snapshot.groundedAnswer.slice(0,900):""));
+    shorter.push(compact+suffix);
   }
   return {chat:true,prompt:prefix+prior+suffix,shorter};
 }

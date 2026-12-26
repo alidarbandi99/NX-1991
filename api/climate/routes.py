@@ -47,8 +47,8 @@ def climate_manual(payload: ManualClimateReading) -> dict:
 
 class ExpertQuestion(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    reading: ManualClimateReading
-    question: str = Field(min_length=1, max_length=1000)
+    reading: ManualClimateReading | None = None
+    question: str = Field(min_length=1, max_length=12000)
     session: dict[str, Any] | None = None
     previous_topic: str | None = None
     locale: str = Field(default="fa", pattern="^(fa|en|de|es|nl|zh)$")
@@ -58,23 +58,27 @@ class ExpertQuestion(BaseModel):
 def climate_expert_question(payload: ExpertQuestion) -> dict:
     from horticalc.climate.private_expert.conversation_intelligence import respond
     with request_input_errors():
-        report = climate_manual(payload.reading)["scientific_report"]
+        if payload.reading is None:
+            from horticalc.climate.private_expert.physiology_knowledge import build_knowledge
+            report = {"conversation_only": True, "physiology_knowledge": build_knowledge({})}
+        else:
+            report = climate_manual(payload.reading)["scientific_report"]
         from horticalc.climate.private_expert.conversation_intelligence import normalize_question
         outcome = respond(normalize_question(payload.question, payload.locale), report, payload.session)
         response = outcome["response"]
-        selection = report.get("model_selection") or {}
-        priority = (report.get("scenario_review") or {}).get("priority")
-        checks = [priority["verify"]] if priority and priority.get("verify") else []
-        if not selection.get("blocked"):
-            plans=(report.get("management_resolution") or {}).get("management_plan",[])
-            checks.extend(row["recommendation_fa"] for row in plans[:3] if row.get("recommendation_fa"))
-        if selection.get("question_fa"):
-            checks.append(selection["question_fa"])
+        selection = response.get("problem_model_selection") or {}
+        checks = response.get("recommendations_fa") or []
+        # Do not append the global environmental recommendation list to
+        # every greeting, follow-up, or hypothetical scenario.
         from horticalc.climate.private_expert.conversation_intelligence import localized_evidence
-        localized = localized_evidence(response, report, payload.locale)
-        return {**response, "answer": localized["answer"] if localized else response["answer_fa"], "session": outcome["session"],
+        localized = localized_evidence(response, report, payload.locale) if selection and response.get("intent") not in {
+            "dialogue_control", "clarification", "scope_mismatch", "concept_explanation", "general_knowledge"
+        } else None
+        return {**response,
+                "answer": localized["answer"] if localized else response["answer_fa"],
+                "session": outcome["session"],
                 "recommendations": localized["recommendations"] if localized else list(dict.fromkeys(checks)),
-                "model_selection": selection.get("selected"), "locale": payload.locale}
+                "model_selection": selection.get("primary"), "locale": payload.locale}
 
 
 @router.post("/climate/journal")

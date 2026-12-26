@@ -299,8 +299,13 @@ def historical_context(session):
         if not isinstance(turn, dict):
             continue
 
+        if turn.get("context_epoch", 0) != session.get("context_epoch", 0):
+            continue
+        if turn.get("intent") in ("dialogue_control", "clarification", "scope_mismatch"):
+            continue
+        from .dialogue_context import entity_keys
         question = normalize(
-            turn.get("question")
+            turn.get("resolved_question") or turn.get("question")
         )
 
         records.append({
@@ -309,7 +314,7 @@ def historical_context(session):
             "topics": strings(
                 turn.get("topics")
             ),
-            "entities": strings(
+            "entities": entity_keys(
                 turn.get("semantic_entities")
             ),
             "crops": strings(
