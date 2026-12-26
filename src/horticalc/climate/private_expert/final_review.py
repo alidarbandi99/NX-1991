@@ -134,5 +134,6 @@ def scientific_trace(report):
                 'conditional_joint_evidence' if cross.get('joint_evidence_consistent') else 'partial_evidence',
                 traces=traces,issues=issues,conflicts_fa=conflicts,missing=network.get('missing',[]),
                 hydraulic_uncertainty=limits,
-                joint_recommendation_blocked=bool(conflicts or issues or joint.get('blocked') or (report.get('leaf_field_validation') or {}).get('status') in ('holdout_failed','conflicting_inputs','scope_mismatch_or_future_data','calibration_validation_group_overlap','calibration_after_validation_cutoff') or limits in ('unknown','boundary_overlap') or not energy.get('hydraulic_limit_in_objectives')),
+                joint_recommendation_blocked=bool(conflicts or issues or joint.get('blocked') or (report.get('leaf_field_validation') or {}).get('status') in ('holdout_failed','conflicting_inputs','scope_mismatch_or_future_data','calibration_validation_group_overlap','calibration_after_validation_cutoff') or bool((uncertainty.get('coupled_ensemble') or {}).get('failures')) or limits in ('unknown','boundary_overlap') or not energy.get('hydraulic_limit_in_objectives')),
                 field_validated=False,automatic_control=False)
+

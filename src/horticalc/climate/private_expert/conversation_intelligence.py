@@ -155,8 +155,14 @@ def respond(question, report, session=None):
     from .scenario_review import numeric_question
     from .research_context import specialized
     text = normalize(question)
+    from .model_selection import select_problem
+    # Resolve the current problem before a numeric scenario, rather than
+    # inheriting the primary route of the original report.
+    active_topics = identify_topics(normalize(expanded))
+    routing = select_problem(report,active_topics or state.get("previous_model_topics") or [])
+    state["_active_model_route"] = routing["primary"]
     research = specialized(text,report,state)
-    response = numeric_question(text,report,state) if not research or any(x.isdigit() for x in text) else None
+    response = numeric_question(normalize(expanded),report,state) if not research or any(x.isdigit() for x in text) else None
     if response is None:
         response = evidence_response(question,expanded,report,state)
     if research:
@@ -311,6 +317,36 @@ CHAT_LOCALES = {
     "zh": ("所选模型","实测／推导数据","条件模型证据","历史终点（非当前读数）","情景变化","证据冲突：不能给出确定的综合建议。","此问题的证据不足。","在相同位置和时间重新检查限制因素。","请确认作物、生育阶段与测量条件。"),
 }
 
+# Localized explanations are tied to the model that actually generated the
+# evidence; no free translation of unsupported conclusions.
+MODEL_EXPLANATIONS = {
+ "en":{"energy":"Leaf temperature follows the balance of radiation, sensible and latent heat; stomatal closure can reduce evaporative cooling.",
+       "leaf":"The gas-exchange calculation uses the specified leaf temperature and is not a prediction of leaf temperature.",
+       "dynamic":"Water storage, stomatal response and carbon pools evolve through the recorded forcing sequence.",
+       "physics":"Air and leaf vapour-pressure deficits follow temperature and actual vapour pressure; they do not alone determine transpiration.",
+       "canopy_physiology":"Canopy layers receive different light and exchange water and carbon at different rates."},
+ "de":{"energy":"Die Blatttemperatur folgt der Strahlungs-, fühlbaren und latenten Wärmebilanz; Stomataschluss kann die Verdunstungskühlung verringern.",
+       "leaf":"Der Gasaustausch wird bei der vorgegebenen Blatttemperatur berechnet; er prognostiziert diese Temperatur nicht.",
+       "dynamic":"Wasserspeicher, Stomata und Kohlenstoffpools entwickeln sich entlang der aufgezeichneten Zeitreihe.",
+       "physics":"Dampfdruckdefizite hängen von Temperatur und tatsächlichem Dampfdruck ab; sie bestimmen die Transpiration nicht allein.",
+       "canopy_physiology":"Die Schichten des Bestandes erhalten unterschiedlich viel Licht und tauschen Wasser und Kohlenstoff unterschiedlich aus."},
+ "es":{"energy":"La temperatura foliar resulta del balance de radiación y calor sensible y latente; el cierre estomático puede reducir el enfriamiento evaporativo.",
+       "leaf":"El intercambio gaseoso usa la temperatura foliar indicada; no predice esa temperatura.",
+       "dynamic":"El agua almacenada, los estomas y las reservas de carbono evolucionan con la secuencia registrada.",
+       "physics":"El déficit de presión de vapor depende de la temperatura y la presión real; no determina por sí solo la transpiración.",
+       "canopy_physiology":"Las capas del dosel reciben luz distinta e intercambian agua y carbono a ritmos diferentes."},
+ "nl":{"energy":"De bladtemperatuur volgt uit straling en voelbare en latente warmte; sluitende huidmondjes kunnen verdampingskoeling verminderen.",
+       "leaf":"De gasuitwisseling gebruikt de opgegeven bladtemperatuur; die temperatuur wordt niet voorspeld.",
+       "dynamic":"Wateropslag, huidmondjes en koolstofvoorraden veranderen gedurende de geregistreerde reeks.",
+       "physics":"Dampdruktekorten hangen af van temperatuur en werkelijke dampdruk en bepalen transpiratie niet alleen.",
+       "canopy_physiology":"De gewaslagen ontvangen verschillend licht en wisselen water en koolstof met verschillende snelheden uit."},
+ "zh":{"energy":"叶温由辐射、显热和潜热平衡决定；气孔关闭可能减少蒸发冷却。",
+       "leaf":"气体交换计算采用给定叶温，不预测叶温。",
+       "dynamic":"储水、气孔响应与碳库随记录的环境驱动序列变化。",
+       "physics":"水汽压亏缺取决于温度和实际水汽压，不能单独决定蒸腾。",
+       "canopy_physiology":"冠层各层接收的光照不同，水和碳交换速率也不同。"},
+}
+
 def localized_evidence(response, report, locale):
     if locale not in CHAT_LOCALES:
         return None
@@ -319,6 +355,9 @@ def localized_evidence(response, report, locale):
     selection=report.get("model_selection") or {}
     primary=problem.get("primary",selection.get("selected","physics"))
     lines=[language[0]+": "+primary.replace("_"," ")]
+    explanations=MODEL_EXPLANATIONS[locale]
+    for key in dict.fromkeys([primary,*problem.get("selected_models",[])][:3]):
+        if key in explanations:lines.append(explanations[key])
     ids=set(response.get("evidence_ids") or [])
     from .evidence_dialogue import KEYS,MODEL_EVIDENCE
     topics=set(problem.get("topics") or [])
@@ -343,6 +382,8 @@ def localized_evidence(response, report, locale):
             lines.extend(f"{k.removeprefix('dynamic_').replace('_',' ')}: {v['value']:.4g} {v['unit']}" for k,v in rows)
     scenario=response.get("numeric_scenario") or {}
     delta=scenario.get("delta") or {}
+    if scenario.get("solver_status"):
+        lines.append("Solver: "+str(scenario["solver_status"]))
     if delta:
         lines.append(language[4])
         lines.extend(f"Δ {k.replace('_',' ')}: {v:+.4g}" for k,v in delta.items() if numeric(v))
@@ -355,3 +396,4 @@ def localized_evidence(response, report, locale):
     if selection.get("question_fa"):
         checks.append(language[8])
     return {"answer":"\n".join(lines),"recommendations":checks}
+

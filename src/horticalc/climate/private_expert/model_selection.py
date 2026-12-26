@@ -185,12 +185,16 @@ def select(data, report):
         review["priority"] = candidates[0] if candidates else None
     if selected in ("energy","leaf","physics") and not candidates:
         review["priority"] = None
-    if selected == "energy":
+    if eligible["energy"]:
         from .coupled_energy import FIELDS
         from .coupled_physiology import BASE_FIELDS, HYD_FIELDS
         keys = (*FIELDS,*BASE_FIELDS,*HYD_FIELDS,"temperature_parameter_bank","energy_area_basis",
                 "photosynthetic_pathway","parameter_reference","mesophyll_parameters")
         review["energy_inputs"] = {k:data[k] for k in keys if k in data}
+    if eligible["leaf"]:
+        from .coupled_physiology import BASE_FIELDS, HYD_FIELDS
+        keys = (*BASE_FIELDS,*HYD_FIELDS,"photosynthetic_pathway","parameter_reference","mesophyll_parameters","tpu_at_leaf_temp_umol_m2_s","temperature_parameter_bank")
+        review["leaf_inputs"] = {k:data[k] for k in keys if k in data}
     lines = ["مدل منتخب برای تفسیر این قرائت، "+NAMES[selected]+" است."]
     if len(candidates)>1:
         lines.append("چند محدودیت شواهد هم‌سطح دارند؛ تعیین علت یگانه ممکن نیست.")
@@ -269,7 +273,8 @@ def execution_request(data, topics=()):
     from .greenhouse_thermodynamics import FIELDS as thermal_fields
     from .greenhouse_mass_balance import FIELDS as mass_fields
     from .coupled_dynamic import PARAMETERS
-    from .crop_physiology import crop_id
+    from .crop_physiology import crop_id, applicability
+    scope = applicability(data)
     crop = crop_id(data.get("crop"))
     c4 = crop.removeprefix("field_") in {"maize","millet","sweetcorn","sorghum","sugarcane","corn"}
     field = data.get("cultivation_environment") == "field" or crop.startswith("field_")
@@ -312,10 +317,11 @@ def execution_request(data, topics=()):
     goal = data.get("analysis_goal")
     goal_order = {"water":["dynamic","hydraulic","energy"],"carbon":["canopy","dynamic","leaf","energy"],
                   "balanced":["energy","leaf","dynamic","canopy"]}.get(goal,["energy","leaf","dynamic","canopy"])
-    requested = list(dict.fromkeys([*preferred,*goal_order,*nodes]))
+    requested = list(dict.fromkeys([*preferred,*(scope["preferred_models"] if goal=="balanced" else ()),*goal_order,*scope["preferred_models"],*nodes]))
     return {"requested":[k for k in requested if k in nodes],
             "nodes":{k:{"dependencies":list(v[0]),"missing":v[1],"applicable":bool(v[2])} for k,v in nodes.items()},
             "crop":crop,"cultivar":data.get("cultivar"),"stage":data.get("growth_stage"),"field":field,
+            "knowledge_scope":scope,
             "automatic_control":False}
 
 def execute_request(request, handlers, deferred):

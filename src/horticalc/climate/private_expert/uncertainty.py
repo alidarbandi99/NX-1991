@@ -225,10 +225,138 @@ def enrich_physiology(result,report):
     sample=sampled_leaf_uncertainty(result,report)
     report['physiology_uncertainty']={'measurement_intervals':bounds,'nonlinear_sensitivity':sample,
         'calibration_uncertainty_complete':False,'automatic_control':False}
+    from .physiology_input_bridge import prepare
+    inputs,audit=prepare(result["reading"],result.get("light_snapshot"))
+    ensemble = {"status":"conflicting_inputs"} if audit.get("conflicts") else coupled_ensemble(inputs,report)
+    report["physiology_uncertainty"]["coupled_ensemble"] = ensemble
     lines=report.setdefault('pdf_lines_fa',[])
+    if ensemble.get("ranges"):
+        lines.append("انتشار مشترک خطاهای اعلام‌شده در مدل‌های هم‌بسته؛ بازه‌ها نمونه‌ای هستند و توزیع احتمال محسوب نمی‌شوند.")
+        for model,ranges in ensemble["ranges"].items():
+            for key in ("assimilation_umol_m2_s","leaf_temp_c","transpiration_g_plant","net_carbon_g_plant","transpiration_mmol_m2_s"):
+                if key in ranges:
+                    lo,hi=ranges[key]
+                    lines.append(f"{model} / {key}: {lo:.4g} تا {hi:.4g}")
+    if ensemble.get("failures"):
+        lines.append("برخی سناریوهای مشترک خطا همگرا نشدند؛ دامنه قابل اتکا کامل نیست.")
     for key,v in bounds['intervals'].items():
         lines.append(f"بازه انتشار خطای اندازه‌گیری {key}: {v[0]:.4g} تا {v[1]:.4g}؛ مشروط به حدود ورودی.")
     for key,v in sample.get('ranges',{}).items():
         lines.append(f"حساسیت نمونه‌ای {key}: {v[0]:.4g} تا {v[1]:.4g}؛ نه حد تضمین‌شده.")
     if sample.get('failed'):lines.append('بخشی از نمونه‌های عدم قطعیت همگرا نشدند؛ تصمیم مقاوم تأیید نشده است.')
     return report
+
+
+
+def coupled_ensemble(data, report):
+    """Propagate declared joint perturbations through the same production
+    solvers. Offsets are bounded scenarios, not a probability distribution.
+
+    Each axis provides a documented absolute error and a signed group loading.
+    Axes sharing a group are perturbed together; separate groups are varied
+    separately as well as jointly. A history axis affects all forcing rows
+    (systematic sensor bias), not a current snapshot measurement.
+    """
+    from copy import deepcopy
+    from math import ceil, isfinite
+    from itertools import product
+    from .cross_model_reasoning import BASE,DYNAMIC,get,numeric
+    from .coupled_dynamic import _solve_dynamic
+    from .coupled_energy import solve_energy
+    from .canopy_physiology import solve_canopy
+    cfg=data.get("coupled_uncertainty_inputs")
+    if not isinstance(cfg,dict):
+        return {"status":"not_declared"}
+    axes=cfg.get("axes")
+    if not isinstance(axes,list) or not 1<=len(axes)<=12 or not str(cfg.get("reference") or "").strip():
+        return {"status":"invalid_uncertainty_configuration"}
+    allowed_history={"air_temp_c","rh_percent","co2_ppm","ppfd","pressure_kpa","gbw",
+                     "soil_psi_mpa","rootzone_temp_c","absorbed_shortwave_w_m2","incident_longwave_w_m2"}
+    from .coupled_dynamic import PARAMETERS
+    allowed_params=(set(PARAMETERS)-{"max_step_s","max_interval_s","leaf_temp_min_c","leaf_temp_max_c","psi_min","psi_max","ci_upper_ppm"})|{"gm","initial_gs","damage_rate_s","repair_rate_s","memory_tau_s",
+                  "root_width_c","root_optimum_c","extinction_k","tpu","sink_feedback_half_saturation_g_c",
+                  "sink_feedback_min_fraction","vegetative_demand","fruit_demand","transport_g_c_day"}
+    allowed_snapshot={"air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","air_pressure_kpa",
+                      "root_water_potential_mpa","absorbed_shortwave_w_m2","incident_longwave_w_m2",
+                      "boundary_conductance_water_mol_m2_s","hydraulic_conductance_mmol_m2_s_mpa",
+                      "direct_ppfd_horizontal","diffuse_ppfd_horizontal","leaf_area_index"}
+    specs=[]; seen=set()
+    for axis in axes:
+        if not isinstance(axis,dict):
+            return {"status":"invalid_axis"}
+        kind,key=axis.get("scope"),axis.get("field")
+        error=axis.get("absolute_error")
+        group=axis.get("group")
+        direction=axis.get("direction",1)
+        if not isinstance(kind,str) or not isinstance(key,str) or not isinstance(group,str) or not group or len(group)>80 or (kind,key) in seen or not numeric(error) or error<=0 or type(direction) is not int or direction not in (-1,1):
+            return {"status":"invalid_axis"}
+        allowed={"snapshot":allowed_snapshot,"history":allowed_history,"parameter":allowed_params}
+        if kind not in allowed or key not in allowed[kind]:
+            return {"status":"unsupported_axis","field":key}
+        vals=([data.get(key)] if kind=="snapshot" else
+            [(data.get("coupled_dynamic_parameters") or {}).get(key)] if kind=="parameter" else
+            [r.get(key) for r in data.get("coupled_dynamic_history") or []])
+        if not vals or not all(numeric(v) for v in vals):
+            return {"status":"axis_not_measured","field":key,"scope":kind}
+        seen.add((kind,key));specs.append((kind,key,error,group,direction))
+    groups=list(dict.fromkeys(x[3] for x in specs))
+    if len(groups)<=3:
+        designs=[dict(zip(groups,v)) for v in product((-1,1),repeat=len(groups))]
+    else:
+        designs=[{g:s} for g in groups for s in (-1,1)]
+        designs.extend({g:s for g in groups} for s in (-1,1))
+    # Bound total numerical work without silently dropping uncertainty axes.
+    p=data.get("coupled_dynamic_parameters") or {}
+    history=data.get("coupled_dynamic_history") or []
+    dynamic_base=get(report,DYNAMIC) or {}
+    energy_base=get(report,BASE+".coupled_energy.solution") or {}
+    canopy_base=get(report,BASE+".canopy_physiology.solution") or {}
+    run_dynamic=dynamic_base.get("status")=="converged" and any(k in ("history","parameter") for k,*_ in specs)
+    run_snapshot=any(k=="snapshot" for k,*_ in specs)
+    if run_dynamic:
+        step=p.get("max_step_s")
+        if not numeric(step) or step<=0 or sum(ceil(r["duration_s"]/step) for r in history)*len(designs)>2400:
+            return {"status":"ensemble_budget_exceeded","sample_count":len(designs)}
+    def extract(kind,model):
+        if model.get("status")!="converged":return {}
+        if kind=="dynamic":
+            return {**{k:v for k,v in (model.get("endpoint") or {}).items() if numeric(v)},
+                    **{k:v for k,v in (model.get("summary") or {}).items() if numeric(v)}}
+        if kind=="energy":
+            return {"leaf_temp_c":model.get("leaf_temp_c"),**(model.get("physiology") or {})}
+        return model.get("aggregate") or {}
+    baselines={"dynamic":dynamic_base,"energy":energy_base,"canopy":canopy_base}
+    enabled=[k for k,ok in (("dynamic",run_dynamic),("energy",run_snapshot and energy_base.get("status")=="converged"),
+                              ("canopy",run_snapshot and canopy_base.get("status")=="converged")) if ok]
+    if not enabled:return {"status":"no_applicable_converged_baseline"}
+    samples={k:[extract(k,baselines[k])] for k in enabled}
+    failures=[]; impacts={}
+    for design in designs:
+        trial=deepcopy(data)
+        for kind,key,error,group,direction in specs:
+            offset=error*direction*design.get(group,0)
+            targets=([trial] if kind=="snapshot" else
+                     [trial["coupled_dynamic_parameters"]] if kind=="parameter" else trial["coupled_dynamic_history"])
+            for node in targets:node[key]+=offset
+        for model in enabled:
+            try:
+                result={"dynamic":_solve_dynamic,"energy":solve_energy,"canopy":solve_canopy}[model](trial)
+            except (ArithmeticError,ValueError,TypeError,KeyError,OverflowError) as exc:
+                failures.append({"model":model,"design":design,"status":str(exc)});continue
+            if result.get("status")!="converged":
+                failures.append({"model":model,"design":design,"status":result.get("status")});continue
+            point=extract(model,result)
+            samples[model].append(point)
+            for key,baseline in samples[model][0].items():
+                if numeric(baseline) and numeric(point.get(key)):
+                    bucket=impacts.setdefault(model,{}).setdefault(key,[])
+                    bucket.append({"design":design,"delta":point[key]-baseline})
+    ranges={}
+    for model,points in samples.items():
+        ranges[model]={key:[min(x[key] for x in points),max(x[key] for x in points)]
+                       for key in points[0] if all(numeric(x.get(key)) for x in points)}
+    return {"status":"partial_ensemble" if failures else "sampled_ensemble","reference":cfg["reference"],
+            "groups":groups,"designs":designs,"ranges":ranges,"sensitivities":impacts,"failures":failures,
+            "successful_samples":{k:len(v)-1 for k,v in samples.items()},
+            "time_bases":{"dynamic":"historical_trajectory","energy":"snapshot","canopy":"snapshot_ground_area"},
+            "guaranteed_bounds":False,"probability_model":False,"automatic_control":False}

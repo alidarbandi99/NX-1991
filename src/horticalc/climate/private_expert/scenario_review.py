@@ -345,7 +345,13 @@ def numeric_question(text,report,state):
     result=dict(conditions=values,air_vpd_kpa=current["air_vpd_kpa"],leaf_vpd_kpa=current["leaf_vpd_kpa"],
                 condensation=current["leaf_condensation_possible"],mode=out["mode"])
     replay=out.get("replay_input")
-    route=report.get("model_selection",{}).get("selected")
+    route=state.get("_active_model_route") or report.get("model_selection",{}).get("selected")
+    if report.get("model_selection",{}).get("execution_plan",{}).get("blocked_by_conflicts"):
+        route="physics"
+    elif T in values and out.get("leaf_inputs"):
+        route="leaf"
+    elif route not in ("energy","leaf","dynamic","screening","physics"):
+        route="energy" if out.get("energy_inputs") and T not in values else "dynamic" if replay else "physics"
     if route=="energy" and out.get("energy_inputs") and T not in values and not result["condensation"]:
         from .coupled_energy import solve_energy
         parameters=dict(out["energy_inputs"])
@@ -368,9 +374,31 @@ def numeric_question(text,report,state):
             lines.append(f"با حل مجدد انرژی، دمای برگ {solved[T]:.2f} °C و تغییر جذب خالص {change:+.3g} µmol/m²/s است.")
         else:
             lines.append("در فرض جدید توازن معتبر برگ به دست نیامد.")
+    elif route=="leaf" and out.get("leaf_inputs") and not result["condensation"]:
+        from .coupled_physiology import solve
+        parameters = dict(out["leaf_inputs"])
+        if T in values and values[T] != original.get(T):
+            # Leaf-temperature-specific kinetic coefficients cannot be reused
+            # at another temperature without a documented temperature bank.
+            from .coupled_energy import temperature_parameters
+            temperature_bank = parameters.get("temperature_parameter_bank") or (out.get("energy_inputs") or {}).get("temperature_parameter_bank")
+            adjusted = temperature_parameters(dict(parameters,temperature_parameter_bank=temperature_bank), values[T]) if temperature_bank else None
+            if adjusted is None:
+                lines.append("برای محاسبه فتوسنتز در دمای جدید برگ، پارامترهای وابسته به دما لازم است.")
+                return response("\n".join(lines),numeric_scenario=result)
+            parameters = adjusted
+        parameters.update({k:v for k,v in values.items() if k in parameters})
+        solved = solve(parameters)
+        result.update(mode="measured_temperature_leaf",solver_status=solved["status"])
+        base = get(report,BASE+".coupled_solution") or {}
+        if solved["status"]=="converged" and base.get("status")=="converged":
+            result["delta"] = {A:solved[A]-base[A],E:(solved["transpiration_mmol_m2_s"]-base["transpiration_mmol_m2_s"])/1000}
+            lines.append(f"با حل مجدد تبادل گاز، تغییر جذب خالص {result['delta'][A]:+.3g} µmol/m²/s و تغییر تعرق {1000*result['delta'][E]:+.3g} mmol/m²/s است.")
+        else:
+            lines.append("حل معتبر تبادل گاز برای این فرض در دسترس نیست.")
     elif route=="physics" and out.get("conflicts"):
         lines.extend(out["conflicts"][:2])
-    elif replay and out.get("baseline") and T not in values and not result["condensation"]:
+    elif route in ("dynamic","screening") and replay and out.get("baseline") and T not in values and not result["condensation"]:
         f=dict(replay["forcing"])
         context=dict(replay["context"])
         if "rootzone_temp_c" in values:
@@ -381,7 +409,11 @@ def numeric_question(text,report,state):
                 f[key]=values[key]
         if "ppfd_umol_m2_s" in values:
             light=values["ppfd_umol_m2_s"]
-            f["absorbed_shortwave_w_m2"]=light*(f["absorbed_shortwave_w_m2"]/f["ppfd"] if f["ppfd"] else .22)
+            if not f["ppfd"] and light:
+                lines.append("برای شروع نور از صفر، تابش کوتاه‌موج جذب‌شده متناظر لازم است.")
+                return response("\n".join(lines),numeric_scenario=result)
+            if f["ppfd"]:
+                f["absorbed_shortwave_w_m2"] *= light/f["ppfd"]
             f["ppfd"]=light
             lines.append("تابش کوتاه‌موج متناسب با تغییر نور فرض شده است.")
         r=_solve_dynamic(dict(context,coupled_dynamic_parameters=replay["parameters"],coupled_dynamic_history=[f]))
@@ -400,3 +432,4 @@ def numeric_question(text,report,state):
     elif current["leaf_vpd_kpa"] is None:
         lines.append(QUESTIONS[T])
     return response("\n".join(lines),numeric_scenario=result)
+

@@ -100,6 +100,53 @@ PROFILES = {
     },
 }
 
+# Stage and cultivar records are qualitative applicability metadata. They
+# deliberately do not assign cultivar-specific kinetics without calibration.
+PROFILES.update({
+    "strawberry":{"name_fa":"توت فرنگی","species":"Fragaria × ananassa","pathway":"C3",
+        "knowledge":["بار میوه و رشد طوقه بر تقاضای کربن اثر می گذارد.",
+                     "دما و نور برگ با مرحله زایشی و رقم در تفسیر رشد مرتبط‌اند."],
+        "observations":["fruit_count","crown_count","leaf_area","rootzone_temp_c"]},
+    "blueberry":{"name_fa":"بلوبری","species":"Vaccinium spp.","pathway":"C3",
+        "knowledge":["وضعیت ریشه و آب بستر بر پاسخ روزنه‌ای اثر دارد.",
+                     "مرحله رشد میوه و برگ باید هنگام تفسیر موازنه کربن مشخص باشد."],
+        "observations":["fruit_count","growth_stage","rootzone_vwc_percent","leaf_temp_c"]},
+    "basil":{"name_fa":"ریحان","species":"Ocimum basilicum","pathway":"C3",
+        "knowledge":["برداشت برگ سطح فتوسنتزی و تقاضای رشد مجدد را تغییر می دهد.",
+                     "تراکم تاج، نور قابل دسترس برگ‌های پایین را تغییر می دهد."],
+        "observations":["leaf_area_index","harvest_date","ppfd_umol_m2_s","leaf_temp_c"]},
+    "spinach":{"name_fa":"اسفناج","species":"Spinacia oleracea","pathway":"C3",
+        "knowledge":["رشد برگ و تغییر مرحله زایشی، تخصیص کربن را تغییر می دهد."],
+        "observations":["growth_stage","leaf_area_index","rootzone_temp_c"]},
+})
+STAGE_MODELS = {
+    "seedling": (("dynamic","hydraulic","energy"),("rootzone_temp_c","rootzone_vwc_percent","leaf_area_m2_plant")),
+    "vegetative": (("canopy","dynamic","energy"),("leaf_area_index","ppfd_umol_m2_s","leaf_temp_c")),
+    "flowering": (("energy","dynamic","hydraulic"),("leaf_temp_c","rootzone_temp_c","flower_temperature")),
+    "fruiting": (("dynamic","canopy","hydraulic"),("fruit_count","leaf_area_index","co2_ppm")),
+    "harvest": (("dynamic","canopy","energy"),("fruit_count","leaf_area_index","ppfd_umol_m2_s")),
+}
+STAGE_ALIASES = {"نشا":"seedling","جوانه":"seedling","رویشی":"vegetative",
+                 "گلدهی":"flowering","گل دهی":"flowering","باردهی":"fruiting",
+                 "زایشی":"fruiting","برداشت":"harvest"}
+
+def applicability(data):
+    crop = crop_id(data.get("crop"))
+    stage = normalize(data.get("growth_stage"))
+    stage = STAGE_ALIASES.get(stage,stage)
+    preferences, measurements = STAGE_MODELS.get(stage,((),()))
+    profile = PROFILES.get(crop)
+    cultivar = data.get("cultivar")
+    calibration = data.get("crop_calibration") or {}
+    return {"crop":crop,"stage":stage or None,"cultivar":cultivar,
+            "pathway":(profile or {}).get("pathway"),
+            "preferred_models":list(preferences),
+            "missing_measurements":[k for k in measurements if data.get(k) is None],
+            "cultivar_scope":"explicit_calibration_requested" if cultivar and calibration else "unparameterized",
+            "references":list(REFERENCES),
+            "coefficient_transfer":False}
+
+
 ALIASES = {
     "sweet_pepper":"pepper",
     "bell_pepper":"pepper",
@@ -223,6 +270,7 @@ def analyze(data):
         "profile":deepcopy(profile),
         "documented_climate_profile":deepcopy(documented_ranges),
         "documented_crop_context":context,
+        "model_applicability":applicability(data),
         "status":"crop_unknown",
         "accepted":{},
         "rejected":[],
@@ -570,3 +618,4 @@ def screening(data):
         "raspberry","blueberry","blackberry","coriander","okra","cannabis"}
     return dict(crop=crop,c3_eligible=c3,stage=stage,cultivar=data.get("cultivar"),age_days=age,
                 params=params,sources=sources,estimated=True,field_validated=False)
+

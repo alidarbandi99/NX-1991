@@ -374,7 +374,7 @@ class CropCalibrationInput(BaseModel):
 # transport allowlist excludes snapshot identity, actuator data and other domains.
 ADVANCED_OBJECTS=frozenset(("carbon_balance_inputs","carbon_capacity_inputs","mesophyll_parameters",
     "photoprotection_parameters","phloem_reserve_inputs","physiological_memory_inputs",
-    "sensitivity_config","source_sink_inputs"))
+    "sensitivity_config","source_sink_inputs","coupled_uncertainty_inputs"))
 ADVANCED_ARRAYS=frozenset(("hydraulic_time_series","stomatal_time_series","leaf_carbon_history",
     "canopy_layer_parameters","physiology_scenarios","canopy_scenarios","thermal_scenarios","mass_balance_scenarios","canopy_flux_layers"))
 ADVANCED_TEXT=frozenset(("hydraulic_parameter_reference","hydraulic_flux_basis","stomatal_parameter_reference",
@@ -597,3 +597,4 @@ def analyze_manual(r: ManualClimateReading, *, history=()) -> dict:
     from .private_expert.advanced_advisor import enrich
     result["scientific_report"] = enrich(result, production_report(result), history)
     return result
+
