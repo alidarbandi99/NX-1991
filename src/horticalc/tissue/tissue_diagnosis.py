@@ -233,6 +233,7 @@ def diagnose(payload: DiagnosisRequest) -> dict:
     )
 
     combined_interpretation = interactions(states)
+    from .private_expert.analysis import assess
 
     return {
         "reference_id": ref["id"],
@@ -242,7 +243,7 @@ def diagnose(payload: DiagnosisRequest) -> dict:
         "rows": rows,
         "scientific_interpretation": interpretations,
         "combined_interpretation_fa": combined_interpretation,
-        "private_expert": _private_tissue(rows),
+        "private_expert": assess(rows,ref["id"],payload.cultivar,ref["source"],dris,cnd),
         "specialist_evidence": tissue_evidence(rows),
         "possible_spray_contamination": payload.possible_spray_contamination,
         "dry_matter_mg_per_kg": {
@@ -259,9 +260,3 @@ def diagnose(payload: DiagnosisRequest) -> dict:
     }
 
 from .specialist_evidence import tissue_evidence
-
-from .private_expert import run as run_private
-
-def _private_tissue(rows):
-    ev=tissue_evidence(rows)
-    return run_private({'multiple_low':True if len(ev['low'])>=2 else None,'multiple_high':True if len(ev['high'])>=2 else None}, {r['element']:r['value'] for r in rows if r['value'] is not None and r['element'] not in ev['excluded']})

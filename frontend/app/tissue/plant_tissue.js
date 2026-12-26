@@ -1,3 +1,4 @@
+import { expertPanel } from "./private_expert.js";
 import { workspaceRoutes } from "./routes.js";
 import "../../i18n/tissue/i18n_register.js";
 // OWNER LAW — MODULE REMOVABILITY (AGENTS.md): every function must preserve other domains when this domain or its UI is physically removed. Cross-domain runtime coupling is forbidden; violations block acceptance.
@@ -230,6 +231,7 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
       resultInput = input;
       if (data.rows) {
         renderDiagnosis(data);
+        expertPanel(q("tissueDiagnosisReport"),data.private_expert,input,api,i18n.getLocale());
         sampleExport.disabled=false;
         refreshOverview();
 

@@ -1,5 +1,5 @@
 {
-  "version": "8.45-foundation",
+  "version": "private-7.2-tissue",
   "rules": [
     {
       "key": "combined_review",
@@ -9,6 +9,80 @@
       ],
       "conclusion": "mixed_nutrient_review",
       "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "quality",
+      "requires": [
+        "quality_issue"
+      ],
+      "conclusion": "quality_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "precision",
+      "requires": [
+        "boundary_overlap"
+      ],
+      "conclusion": "precision_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "coverage",
+      "requires": [
+        "incomplete"
+      ],
+      "conclusion": "coverage_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "low",
+      "requires": [
+        "low_signal"
+      ],
+      "conclusion": "low_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "high",
+      "requires": [
+        "high_signal"
+      ],
+      "conclusion": "high_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "dual",
+      "requires": [
+        "low_review",
+        "high_review"
+      ],
+      "conclusion": "dual_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "toxic",
+      "requires": [
+        "toxic_signal"
+      ],
+      "conclusion": "toxic_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "discordance",
+      "requires": [
+        "rank_disagreement"
+      ],
+      "conclusion": "discordance_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
+    },
+    {
+      "key": "transport",
+      "requires": [
+        "transport_signal",
+        "low_review"
+      ],
+      "conclusion": "transport_review",
+      "source": "existing domain evidence; tissue_diagnosis_references.json"
     }
   ],
   "edges": [
@@ -16,6 +90,98 @@
       "from": "mixed_nutrient_review",
       "to": "nutrient_imbalance_hypothesis",
       "source": "conditional engineering hypothesis; tissue_diagnosis_references.json"
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "quality_issue",
+      "to": "quality_review",
+      "requires": [
+        "quality_issue"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "boundary_overlap",
+      "to": "precision_review",
+      "requires": [
+        "boundary_overlap"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "incomplete",
+      "to": "coverage_review",
+      "requires": [
+        "incomplete"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "low_signal",
+      "to": "low_review",
+      "requires": [
+        "low_signal"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "high_signal",
+      "to": "high_review",
+      "requires": [
+        "high_signal"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "low_review",
+      "to": "dual_review",
+      "requires": [
+        "low_review",
+        "high_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "high_review",
+      "to": "dual_review",
+      "requires": [
+        "low_review",
+        "high_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "toxic_signal",
+      "to": "toxic_review",
+      "requires": [
+        "toxic_signal"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "rank_disagreement",
+      "to": "discordance_review",
+      "requires": [
+        "rank_disagreement"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "transport_signal",
+      "to": "transport_review",
+      "requires": [
+        "transport_signal",
+        "low_review"
+      ]
+    },
+    {
+      "source": "existing domain evidence; tissue_diagnosis_references.json",
+      "from": "low_review",
+      "to": "transport_review",
+      "requires": [
+        "transport_signal",
+        "low_review"
+      ]
     }
   ],
   "actions": [
@@ -23,7 +189,150 @@
       "key": "review_combined",
       "requires": "mixed_nutrient_review",
       "priority": 2,
-      "text_fa": "تعادل عناصر و اعتبار نمونه بررسی شود؛ علت قطعی مشخص نیست."
+      "text_fa": "تعادل عناصر و اعتبار نمونه بررسی شود؛ علت قطعی مشخص نیست.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "combined_review"
+      ],
+      "automatic_execution": false,
+      "consequence_fa": "تغییر یک عامل به تنهایی ممکن است محدودیت دوم را باقی بگذارد."
+    },
+    {
+      "key": "quality",
+      "requires": "quality_review",
+      "priority": 1,
+      "text_fa": "اعتبار داده و روش آزمایش را پیش از تصمیم بررسی کنید.",
+      "consequence_fa": "تکرار سنجش می‌تواند طبقه‌بندی را عوض کند.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "quality"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "precision",
+      "requires": "precision_review",
+      "priority": 1,
+      "text_fa": "بازه خطا با مرز طبقه‌بندی هم‌پوشانی دارد.",
+      "consequence_fa": "تغییر کوچک نتیجه ممکن است فقط ناشی از خطای اندازه‌گیری باشد.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "precision"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "coverage",
+      "requires": "coverage_review",
+      "priority": 5,
+      "text_fa": "شاخص‌های ناموجود را تکمیل کنید.",
+      "consequence_fa": "فقدان اندازه‌گیری معادل صفر نیست.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "coverage"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "low",
+      "requires": "low_review",
+      "priority": 3,
+      "text_fa": "عناصر پایین‌تر از مرجع را با اندام و مرحله نمونه‌برداری تطبیق دهید.",
+      "consequence_fa": "تغییر سرعت رشد می‌تواند غلظت را بدون تغییر متناسب جذب تغییر دهد.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "low"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "high",
+      "requires": "high_review",
+      "priority": 3,
+      "text_fa": "عناصر بالاتر از مرجع را از نظر تجمع یا اثر محلول‌پاشی بررسی کنید.",
+      "consequence_fa": "افزایش غلظت به تنهایی سمیت را ثابت نمی‌کند.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "high"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "dual",
+      "requires": "dual_review",
+      "priority": 2,
+      "text_fa": "کاهش و افزایش هم‌زمان مشاهده شده است. توازن عناصر را پیش از اصلاح بررسی کنید.",
+      "consequence_fa": "افزایش یکسان همه عناصر می‌تواند انحراف‌های بالا را تشدید کند.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "dual"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "toxic",
+      "requires": "toxic_review",
+      "priority": 1,
+      "text_fa": "عبور از مرز غربالگری سمیت را با بازنمونه‌گیری تأیید کنید.",
+      "consequence_fa": "تا تأیید نمونه، علت آسیب قابل تعیین نیست.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "toxic"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": true
+    },
+    {
+      "key": "discordance",
+      "requires": "discordance_review",
+      "priority": 2,
+      "text_fa": "رتبه نخست عدم تعادل در DRIS و CND متفاوت است. اعتبار هر دو مرجع را بررسی کنید.",
+      "consequence_fa": "شاخص نسبی جایگزین غلظت مطلق نمی‌شود.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "discordance"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
+    },
+    {
+      "key": "transport",
+      "requires": "transport_review",
+      "priority": 2,
+      "text_fa": "در افت کلسیم یا بور، انتقال به اندام نمونه‌برداری‌شده را نیز بررسی کنید.",
+      "consequence_fa": "افزایش تأمین به تنهایی ممکن است محدودیت انتقال را برطرف نکند.",
+      "source_refs": [
+        "existing domain evidence; tissue_diagnosis_references.json"
+      ],
+      "rule_refs": [
+        "transport"
+      ],
+      "automatic_execution": false,
+      "physical_constraint": false
     }
   ]
 }
