@@ -10,10 +10,11 @@ def evaluate(facts, measurements, evidence, scope, missing, models, errors=None)
     overlap = []
     for key, row in evidence.items():
         cuts = sorted(set(number(x) for x in row["cuts"] if x is not None))
-        if not cuts:
-            continue
         x = row["value"]
         bounds = interval(x, errors.get(key))
+        row["interval"]=bounds
+        if not cuts:
+            continue
         nearest = min(cuts, key=lambda c:abs(c-x))
         # As in the climate engine, transition width is an engineering display
         # parameter. It never replaces an inclusive/exclusive laboratory limit.

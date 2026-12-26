@@ -205,9 +205,13 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
   function errorMessage(error) {
     status(t("invalid") + (typeof error?.message === "string" && error.message !== t("invalid") ? ": " + error.message : ""));
   }
-  const { formatDiagnosticNumber, reportLine, renderDiagnosis, renderCalculationReport } = createTissueReport({
+  const { formatDiagnosticNumber, reportLine, renderDiagnosis: renderDiagnosisDocument, renderCalculationReport } = createTissueReport({
     q, t, i18n, mode, wueSelect, farmerReport, referenceLabel, cells, contextNow: () => ({ diagnosisRefs, wueReferences, resultInput }),
   });
+  function renderDiagnosis(data) {
+    renderDiagnosisDocument(data);
+    expertPanel(q("tissueDiagnosisReport"),data.private_expert,resultInput,api,i18n.getLocale(),savedDiagnoses);
+  }
   async function calculate() {
     if (!opened) return null;
     sampleExport.disabled=true;
@@ -231,7 +235,6 @@ function mountPlantTissue({ api, i18n, onNavigate, onBack }) {
       resultInput = input;
       if (data.rows) {
         renderDiagnosis(data);
-        expertPanel(q("tissueDiagnosisReport"),data.private_expert,input,api,i18n.getLocale());
         sampleExport.disabled=false;
         refreshOverview();
 

@@ -462,7 +462,7 @@ function mountWaterLab({ api, i18n, onNavigate, onBack }) {
     });
     renderPanels();
     sampleExport.disabled = copyButton.disabled = saveText.disabled = printDocument.disabled = false;
-    expertPanel(output,report.private_expert,{measurements:lastInput.measurements,use:lastInput.use},api,i18n.getLocale());
+    expertPanel(output,report.private_expert,{measurements:lastInput.measurements,use:lastInput.use},api,i18n.getLocale(),samples.map(s=>({name:s.name||s.date,input:{measurements:s.measurements,use:s.use}})));
     jsonButton.disabled = !report?.dissolved_mg_per_l; q("ReportPdf").disabled = false;
     q("Save").disabled = false;syncCommands();
   }

@@ -19,8 +19,24 @@ def respond(question, result, session=None, previous=None, scenario=None):
         if "دومی" in text: keys=keys[1:2]
         if "اولی" in text: keys=keys[:1]
     lines=[]
+    requested=[k for k,words in ALIASES.items() if k not in rows and (
+        re.search(r"(?<![a-z0-9_])"+re.escape(k.casefold())+r"(?![a-z0-9_])",text)
+        or any(w in text for w in words))]
+    if requested:
+        lines.append("برای این شاخص‌ها نتیجه قابل تفسیر در دسترس نیست — "+"، ".join(requested))
+    if any(w in text for w in ("روند","قبلی","پیشین")) and previous is None:
+        lines.append("برای تحلیل تغییر، یک نمونه پیشین هم‌مبنا انتخاب کنید.")
+    if any(w in text for w in ("علت","چرا","تعارض","تناقض","استدلال")):
+        for path in sorted(result["causal_paths"],key=lambda p:-len(p["path"]))[:2]:
+            lines.append("فرضیه مشروط بر شواهد — "+" ← ".join(path["path"]))
+    if any(w in text for w in ("مدل","روش","dris","cnd")):
+        for name,model in result["model_selection"].items():
+            if isinstance(model,dict):
+                lines.append(name+" — "+("رتبه‌بندی نسبی "+"، ".join(model["ranking"]) if model["available"] else "ناموجود، "+str(model["reason"])))
+            elif model is not None:
+                lines.append(f"{name} — {model}")
     if not keys:
-        keys=list(rows)[:5]
+        keys=[] if requested else list(rows)[:5]
         lines.extend(result["report_fa"][:3])
     for key in keys[:10]:
         r=rows[key]
@@ -40,10 +56,15 @@ def respond(question, result, session=None, previous=None, scenario=None):
         if result["scope"]!=other["scope"]:
             lines.append("زمینه یا مرجع نمونه‌ها متفاوت است. مقایسه متوقف شد.")
             continue
+        if other["joint_blocked"]:
+            lines.append("نمونه مقایسه‌ای نیز نیازمند بازبینی است.")
         changes=[]
         for k,r in rows.items():
             b=other["evidence"].get(k)
-            if not b or any(r[z]!=b[z] for z in ("unit","method","source","cuts")):
+            if not b or any(r[z]!=b[z] for z in ("unit","method","source")):
+                continue
+            if r["cuts"]!=b["cuts"]:
+                lines.append(f"{k} — مرزهای ارزیابی تغییر کرده‌اند؛ طبقه‌ها هم‌مبنا نیستند.")
                 continue
             old,new=(b,r) if label.startswith("روند") else (r,b)
             if new["value"]!=old["value"] or k in keys:
