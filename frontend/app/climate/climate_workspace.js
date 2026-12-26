@@ -1,3 +1,4 @@
+import { publishClimateSummary } from "./public_summary.js";
 import { formatRecordedTime, validDay } from "../civil_day.js";
 import { downloadJson } from "../download.js";
 import { numberFormatter, parseAssayInput } from "../formatting.js";
@@ -25,7 +26,7 @@ import { climateMeasurementFields as fields, collectClimateReports, journalClima
 import { createClimateSession } from "./climate_session.js";
 import { mountApprovedSettings } from "./climate_approved_settings.js";
 import { storageGet, storageSet } from "../storage.js";
-import { saveLatestClimateReading } from "./report_archive.js";
+import { readLatestClimateReading, saveLatestClimateReading } from "./report_archive.js";
 import { canvasLabelFont } from "../typography.js";
 
 
@@ -78,10 +79,11 @@ function exportReport(report, filename) {
   if (report) downloadJson(report, filename);
 }
 
-export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
+export function mountClimateWorkspace({ api, i18n, onNavigate, onBack, publicInfo }) {
   const t = key => i18n.t("science." + (key==="dli"?"lightDli":key));
   const inputs = new Map();
   const session = createClimateSession();
+  publishClimateSummary(publicInfo,readLatestClimateReading());
   let cloud;
   let onlineMode = false;
   let dayReport, solar;
@@ -118,6 +120,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
         overviewLatest={...report,stored:true};
         refreshOverview();
       }
+      publishClimateSummary(publicInfo,overviewLatest,data.entries);
     }).catch(()=>{
       if(request!==overviewRequest||key!==scopeKey(activeOverviewScope()))return;
       // Keep the current valid reading and any already obtained journal rows.
@@ -534,6 +537,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
         void api.postJson("/climate/manual-reading", latest.reading, t("invalid")).then(report => {
           if (token !== savedDashboardRevision || revision !== journalRevision || session.report) return;
           savedDashboardReport = {...report, stored: true};
+          publishClimateSummary(publicInfo,savedDashboardReport,data.entries);
           if(q("climateDetailPanel").dataset.navigationKey==="online"&&!cloud?.getReport())cloud?.showLocal();
           else cloud?.resetInsights();
           refreshOverview();
@@ -573,6 +577,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
       }
       const endpoint = save ? "/climate/journal" : "/climate/manual-reading";
       const data = await api.postJson(endpoint, submitted, t("invalid"));
+      if(save&&data?.stored)publishClimateSummary(publicInfo,data);
       if (!session.accept(revision, submitted, data)) return false;
       if(save && data.reading){
         const day=data.reading.timestamp.slice(0,10);

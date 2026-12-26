@@ -5,6 +5,15 @@ registerMessages(bank0, 120);
 
 // Former generic interface layer; its owner registers it with the original priority.
 const ownerInterfaceCaptions = {
+  "home.climateDetail": ["Climate details","جزئیات اقلیم","Klimadetails","Detalles del clima","Klimaatdetails","气候详情"],
+  "home.fieldBounds": ["Field bounding area","محدوده زمین (شماتیک)","Feldbegrenzung","Límite de parcela","Perceelgrens","地块范围"],
+  "home.airVpd": ["Air VPD","VPD هوا","Luft-VPD","DPV aire","Lucht-VPD","空气 VPD"],
+  "home.dew": ["Dew point","نقطه شبنم","Taupunkt","Punto de rocío","Dauwpunt","露点"],
+  "home.outsideTemp": ["Outside temperature","دمای بیرون","Außentemperatur","Temperatura exterior","Buitentemperatuur","室外温度"],
+  "home.leafTemp": ["Leaf temperature","دمای برگ","Blatttemperatur","Temperatura foliar","Bladtemperatuur","叶温"],
+  "home.rootTemp": ["Root temperature","دمای ریشه","Wurzeltemperatur","Temperatura de raíz","Worteltemperatuur","根温"],
+  "home.carbon": ["CO₂","CO₂","CO₂","CO₂","CO₂","CO₂"],
+
   "home.importSnapshot":["Field dossier or climate JSON","ورود پرونده زمین یا JSON اقلیم","Fläche oder Klima-JSON","Parcela o JSON climático","Perceel of klimaat-JSON","地块或气候 JSON"],
   "home.attach":["Attach to","اتصال به زمین","Zuordnen","Asignar a","Koppel aan","关联"],
   "home.invalidSnapshot":["Check field selection, file, date and storage.","انتخاب زمین، فایل، تاریخ و فضای ذخیره را بررسی کنید.","Auswahl, Datei, Datum und Speicher prüfen.","Revise selección, archivo, fecha y espacio.","Controleer selectie, bestand, datum en opslag.","检查地块、文件、日期和存储。"],

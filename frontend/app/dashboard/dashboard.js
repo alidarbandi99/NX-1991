@@ -15,14 +15,15 @@ const menuTitles = {
   laboratory: "home.laboratory", alerts: "home.alerts", "home-field": "home.chooseField",
 };
 
-export function register({ i18n, shell }) {
+export function register({ i18n, shell, publicInfo }) {
   const t = key => i18n.t("home." + key);
   const menu = q("dashboardMenu");
   const mobileModules = q("mobileModules");
   const moduleCards = mobileModules.querySelectorAll(".dash-module-card");
   const search = q("dashboardSearch");
   const isMobile = () => document.documentElement.dataset.uiLayout === "mobile";
-  const mapImage = q("dashboardMapImage");
+  const mapShape = q("dashboardMapShape");
+  let publicSummary=publicInfo?.climate?.latest();
   let reading;
   let calculation;
   let mapRecord;
@@ -97,6 +98,11 @@ export function register({ i18n, shell }) {
 
   function updateClimate() {
     const measured = reading?.reading;
+    const source = [measured?.zone_id,measured?.station_id,measured?.crop].filter(Boolean).join(" · ");
+    q("dashboardPublicSource").textContent=source||"—";
+    for (const [label,key,unit] of [["AirVpd","air_vpd_kpa","kPa"],["Dew","dewpoint_c","°C"],["Outside","outside_temp_c","°C"],["Leaf","leaf_temp_c","°C"],["Root","rootzone_temp_c","°C"],["Carbon","co2_ppm","ppm"]]) {
+      displayValue("dashboardPublic"+label,reading?.physics?.[key]??measured?.[key],unit, key.includes("vpd")?2:1);
+    }
     const leafVpd = reading?.physics?.leaf_vpd_kpa;
     const air = measured?.air_temp_c;
     const humidity = measured?.rh_percent;
@@ -106,7 +112,7 @@ export function register({ i18n, shell }) {
     stamp.hidden = !Number.isFinite(timestamp.getTime());
     if (!stamp.hidden) {
       stamp.dateTime = timestamp.toISOString();
-      stamp.textContent = t("lastReading") + " · " + dateFormatter(i18n.getLocale(), {
+      stamp.textContent = [measured?.zone_id,measured?.station_id].filter(Boolean).join(" / ") + " · " + dateFormatter(i18n.getLocale(), {
         dateStyle: "short", timeStyle: "short",
       }).format(timestamp);
     }
@@ -286,20 +292,23 @@ export function register({ i18n, shell }) {
     }
   }
 
-  function showMap(record, imageUrl) {
-    q("dashboardMap").dataset.mapKind = imageUrl ? "field" : "example";
-    if (imageUrl) {
-      if (mapImage.getAttribute("src") !== imageUrl) mapImage.src = imageUrl;
-    } else {
-      mapImage.removeAttribute("src");
+  function showMap(record) {
+    const box=record?.field?.box;
+    const rect=mapShape.querySelector("[data-field-box]");
+    rect.toggleAttribute("hidden",!box);
+    q("dashboardMap").dataset.mapKind=box?"field":"example";
+    if(box){
+      const lat=(box[1]+box[3])/2*Math.PI/180;
+      const w=(box[2]-box[0])*Math.max(.01,Math.cos(lat)),h=box[3]-box[1];
+      const scale=Math.min(146/w,76/h);
+      for(const [key,value] of Object.entries({x:(180-w*scale)/2,y:(100-h*scale)/2,width:w*scale,height:h*scale}))rect.setAttribute(key,value);
     }
     q("dashboardSiteName").textContent = [record?.field?.name, record?.field?.crop].filter(Boolean).join(" · ") || "—";
     const kind = q("dashboardMapKind");
     kind.removeAttribute("data-i18n");
-    kind.textContent = imageUrl ? t("worldCover") : t("noSatellite");
+    kind.textContent = box ? t("fieldBounds") : t("noSatellite");
     const coords = q("dashboardCoords");
     coords.removeAttribute("data-i18n");
-    const box = record?.field?.box;
     coords.dir = box ? "ltr" : "";
     coords.textContent = box
       ? [1, 0].map(i => displayFormat(4, 4).format((box[i] + box[i + 2]) / 2)).join(", ")
@@ -318,10 +327,16 @@ export function register({ i18n, shell }) {
     updateFieldLog();
   }
 
+  function selectClimate(imported) {
+    const latest=publicSummary;
+    // The public observation is explicitly labelled by its source station;
+    // it is not assigned to a dashboard parcel by name or by guessing.
+    reading=latest ? {reading:latest.reading,physics:latest.reading,vpd_chart:{target_kpa:latest.target},source:"public"} : imported;
+  }
   function selectField(id) {
     const row = id && Object.prototype.hasOwnProperty.call(logs, id) ? logs[id] : null;
     mapRecord = row ? { id, field: { name: row.name || id }, ...row.snapshot } : null;
-    reading=row?.climate;
+    selectClimate(row?.climate);
     updateClimate();
     if (row) journal.select(id);
     updateMap();
@@ -513,9 +528,7 @@ export function register({ i18n, shell }) {
     }
   }
 
-  mapImage.addEventListener("error", () => {
-    if (q("dashboardMap").dataset.mapKind === "field") showMap(mapRecord, "");
-  });
+
   q("dashboardLocaleCode").textContent = i18n.getLocale().toUpperCase();
   i18n.onLocaleChange(onLocaleChange);
   updateClimate();
@@ -523,8 +536,9 @@ export function register({ i18n, shell }) {
   refreshFields();
   updateHistory([]);
   updateCalculation();
-  const mobileHome = mountHomeV3({ i18n, formatted, getReading: () => reading, getFieldLog: currentLog,
+  const mobileHome = mountHomeV3({ i18n, formatted, getReading: () => reading, getFieldLog: currentLog, getTrend: () => reading?.source==="public" ? publicSummary?.trend??[] : [],
     getLabEvidence: () => ({ water: waterSample, soil: soilSample, tissue: tissueReport }) });
+  publicInfo?.climate?.subscribe(summary=>{publicSummary=summary;selectClimate(currentLog().climate);updateClimate();mobileHome.render();});
   return {
     routes: workspaceRoutes,
     layout(mode) {

@@ -10,8 +10,8 @@ from .model_selection import MODEL_CONTRACTS, NAMES, PROBLEM_MODELS
 
 # Secondary models previously absent from the problem-level registry.
 ADDITIONAL = {
-    "stomatal_dynamics": (BASE+".stomatal_dynamics.solution", ("physics",), "history"),
-    "dynamic_hydraulics": (BASE+".dynamic_hydraulics.solution", ("hydraulics",), "history"),
+    "stomatal_dynamics": (BASE+".stomatal_dynamics", ("physics",), "history"),
+    "dynamic_hydraulics": (BASE+".dynamic_hydraulics", ("hydraulics",), "history"),
     "carbon_capacity": (DYNAMIC+".carbon_capacity", ("morphology",), "day"),
     "crop_physiology": (DYNAMIC+".crop_physiology", (), "parameter"),
     "physiological_reasoning": (DYNAMIC+".physiological_reasoning", ("hydraulics","carbon_capacity","mesophyll"), "conditional"),
@@ -59,7 +59,24 @@ MODEL_DOMAINS = {
 }
 STATUS_OK = {"converged","conditional_estimate","conditional_model",
              "conditional_carbon_shortfall","partial_balance_nonnegative",
-             "conditional_comparison","available","ok"}
+             "conditional_comparison","available","ok","partial_solution"}
+
+# Only actual model-specific prerequisites. These are not synthetic values.
+PREREQUISITES = {
+    "morphology": ["plant_morphology"],
+    "stomatal_dynamics": ["stomatal_parameters", "time_series"],
+    "dynamic_hydraulics": ["hydraulic_parameters", "time_series"],
+    "observed_history": ["same_station_observation_history"],
+    "observed_light": ["timestamped_light_observations"],
+    "sensitivity": ["sensitivity_config", "converged_dynamic_baseline"],
+    "canopy_light": ["canopy_structure", "optical_parameters", "incident_light"],
+    "carbon_budget": ["canopy_light", "carbon_flux", "respiration_parameters"],
+    "carbon_capacity": ["plant_morphology", "carbon_capacity_inputs"],
+    "air_mass": ["greenhouse_air_volume", "ventilation_and_flux_inputs"],
+    "air_thermal": ["greenhouse_energy_balance_inputs"],
+    "uncertainty": ["measurement_error_bounds_or_model_uncertainty"],
+    "causal": ["paired_interventions_with_comparable_evidence"],
+}
 
 def number(x):
     return isinstance(x,(int,float)) and not isinstance(x,bool) and isfinite(x)
@@ -69,6 +86,17 @@ def mapping(x):
 
 def rows(x):
     return [v for v in x if isinstance(v,dict)] if isinstance(x,list) else []
+
+def option_terms(value):
+    # Sensitivity decisions expose counts, while scenario decisions expose
+    # named reasons. Preserve both contracts instead of iterating an integer.
+    if isinstance(value, (list, tuple)):
+        return [str(item) for item in value]
+    if isinstance(value, int) and not isinstance(value, bool):
+        return [f"{value} هدف"] if value else []
+    if isinstance(value, str):
+        return [value] if value else []
+    return []
 
 def evidence_inventory(report):
     plan=mapping(mapping(report.get("model_selection")).get("execution_plan"))
@@ -82,6 +110,7 @@ def evidence_inventory(report):
         item=mapping(value)
         contract=mapping(registered.get(name))
         status=item.get("status",contract.get("status"))
+        if name=="physics" and number(item.get("air_vpd_kpa")): status="available"
         supported=bool(contract.get("eligible")) if name in registered else status in STATUS_OK
         if name=="observed_light": supported=number(item.get("observed_light_integral_mol_m2"))
         if name=="joint_decision": supported=bool(item.get("options") or mapping(item.get("coupled_scenarios")).get("options"))
@@ -94,11 +123,29 @@ def evidence_inventory(report):
             sources=row.get("source_paths") or [row.get("source")]
             if any(isinstance(source,str) and (source==path or source.startswith(path+".")) for source in sources):
                 keys.append(key)
-        output[name]={"label_fa":LABELS.get(name,name),"path":path,"time_basis":basis,
+        missing=item.get("missing") or contract.get("missing") or []
+        if not supported and not missing and (value is None or status is None or
+                str(status).startswith(("insufficient", "missing", "configuration_required", "not_applicable"))):
+            missing=PREREQUISITES.get(name, [])
+        if not supported and name in ("stomatal_dynamics","dynamic_hydraulics") and status=="partial_solution":
+            supported=bool(item.get("rows"))
+        if supported and status=="partial_solution" and not missing:
+            missing=["unresolved_intervals"]
+        if supported:
+            availability="partial" if missing else "ready"
+        elif missing or str(status).startswith(("insufficient","missing","calibration_required","knowledge_available","provenance_required","configuration_required")):
+            availability="missing_inputs"
+        elif str(status).startswith(("invalid","failed","nonconverg")):
+            availability="failed"
+        elif value is None:
+            availability="not_produced"
+        else:
+            availability="not_applicable"
+        output[name]={"availability":availability,"label_fa":LABELS.get(name,name),"path":path,"time_basis":basis,
                       "domains":list(MODEL_DOMAINS.get(name,())),"dependencies":list(dependencies),
                       "status":status or ("present" if value is not None else "unavailable"),
                       "eligible":supported,"evidence_keys":keys,
-                      "missing":item.get("missing") or contract.get("missing") or [],
+                      "missing":missing,
                       "present":value is not None}
     # Direct evidence is still useful if an enclosing coupled model could not
     # converge; do not promote that model's status on account of the evidence.
@@ -155,7 +202,8 @@ def physical_findings(result,report):
     return out
 
 def assess(result,report):
-    models,evidence,edges,associations=evidence_inventory(report)
+    # Physics belongs to the outer reading result, not the nested expert report.
+    models,evidence,edges,associations=evidence_inventory({**report, "physics": result.get("physics")})
     findings=physical_findings(result,report)
     synthesis=mapping(report.get("integrated_physiological_decision"))
     for route in rows(synthesis.get("active_constraints"))+rows(synthesis.get("cross_domain_interactions")):
@@ -183,10 +231,14 @@ def assess(result,report):
     missing=[k for k,m in models.items() if not m["eligible"]]
     summary=[f"ارزیابی مشترک: {len(available)} خروجی قابل استفاده از {len(models)} مسیر مدل و تحلیل؛ شواهد مدل‌های دیگر در وضعیت ناقص یا غیرقابل اطلاق باقی می‌مانند."]
     summary.extend(f["text_fa"] for f in findings if f["kind"]!="observed_history")
+    for name in missing:
+        model=models[name]
+        if model["missing"]:
+            summary.append(f"{model['label_fa']}: داده یا پارامتر موردنیاز: " + "، ".join(map(str,model["missing"])))
     for option in candidates:
         if option.get("key"):
-            positives="، ".join(map(str,option["positive"])) or "ثبت نشده"
-            negatives="، ".join(map(str,option["negative"])) or "تعارض شناخته‌شده ثبت نشده"
+            positives="، ".join(option_terms(option["positive"])) or "ثبت نشده"
+            negatives="، ".join(option_terms(option["negative"])) or "تعارض شناخته‌شده ثبت نشده"
             summary.append(f"گزینه {option['key']} ({option['basis']}): آثار مطلوب {positives}؛ ملاحظات {negatives}.")
     summary.extend("تعارض مدل‌ها: "+x for x in conflicts)
     return {"models":models,"available":available,"unavailable":missing,

@@ -25,3 +25,13 @@ export function setClimateModuleView(doc, mode, detail) {
 }
 
 export const workspaceRoutes = { climate: ["climate", "climate-overview", climateDetailKeys, { label: "contextTools.climate", tab: "climate", top: true }] };
+
+// Migrate only this owner's previously confirmed reading during background
+// startup. No private UI, scientific solver, or network request is required.
+export async function startEnvironment({publicInfo}) {
+  if(!publicInfo?.climate)return;
+  const [{readLatestClimateReading},{publishClimateSummary}]=await Promise.all([
+    import("./report_archive.js"),import("./public_summary.js"),
+  ]);
+  publishClimateSummary(publicInfo,readLatestClimateReading());
+}

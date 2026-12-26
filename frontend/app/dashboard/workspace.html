@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="app/dashboard/home-v3.css?v=2" />
     <link rel="stylesheet" href="app/dashboard/accent-owned.css" />
     <link rel="stylesheet" href="app/dashboard/agrinest-dialogs-domain.css" />
-      <section id="homeDashboard" data-module-name="dashboard" data-settings-destinations="{&quot;activity&quot;:[&quot;reports&quot;],&quot;reports&quot;:[&quot;reports&quot;]}" data-module-route-entry="routes.js" data-module-home="true" data-module-entry="dashboard.js" data-module-services="i18n shell" data-workspace-owner="dashboard" class="nutrilab-dashboard" aria-labelledby="dashboardTitle" data-panel-anchor="dashboard">
+      <section id="homeDashboard" data-module-name="dashboard" data-settings-destinations="{&quot;activity&quot;:[&quot;reports&quot;],&quot;reports&quot;:[&quot;reports&quot;]}" data-module-route-entry="routes.js" data-module-home="true" data-module-entry="dashboard.js" data-module-services="i18n shell publicInfo" data-workspace-owner="dashboard" class="nutrilab-dashboard" aria-labelledby="dashboardTitle" data-panel-anchor="dashboard">
         <aside class="home-v7-rail" aria-label="AGRINEST"><div class="home-v7-brand"><svg class="dash-icon dash-brand-mark" viewBox="0 0 48 48" aria-hidden="true"><path fill="var(--ag-swatch-72cd4a)" d="M23 39C5 39 3 26 3 13c14 0 22 10 20 26Z"/><path fill="var(--ag-swatch-9cde65)" d="M25 39C21 18 32 6 46 4c0 20-6 34-21 35Z"/><path d="M12 21 24 40 36 16" stroke="var(--ag-swatch-fff)" stroke-width="1.8" fill="none"/></svg><div><strong>AGRINEST</strong><small>HydroBuddy3</small><small data-i18n="home.tagline">Smart Farming Platform</small></div></div><nav aria-label="AGRINEST"><button type="button" data-dashboard-route="home" aria-current="page" data-route-view="@home" data-startup-navigation><svg class="dash-icon" aria-hidden="true"><use href="#home-home"/></svg><span data-i18n="home.navHome">Home</span></button><button type="button" data-dashboard-route="modules" data-route-view="modules" data-startup-navigation><svg class="dash-icon" aria-hidden="true"><use href="#home-modules"/></svg><span data-i18n="home.modules">Modules</span></button><template data-owner-slot="dashboard-desktop-navigation"></template><button type="button" data-dashboard-route="reports" data-route-view="reports"><svg class="dash-icon" aria-hidden="true"><use href="#home-reports"/></svg><span data-i18n="home.reports">Reports</span></button><template data-owner-slot="dashboard-desktop-settings"></template></nav><button type="button" class="home-v7-rail-profile" data-dashboard-route="profile" data-route-view="settings"><svg class="dash-icon" aria-hidden="true"><use href="#home-profile"/></svg><span data-i18n="home.profile">Profile</span><svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"/></svg></button></aside>
         <div class="home-v7-content">
         <header class="dash-header">
@@ -46,7 +46,7 @@
         </header>
         <div class="dash-main-grid">
           <div class="home-v7-map-panel"><div class="home-v7-map-title"><div><h3><svg class="dash-icon" aria-hidden="true"><use href="#home-layers"/></svg><span data-i18n="home.fieldAtlas">Field Atlas</span></h3><small data-i18n="home.atlasDescription">Satellite map &amp; parcels</small></div><button type="button" data-dashboard-route="map" data-i18n="home.map" data-route-view="map">Map</button></div><div class="dash-photo" id="dashboardMap" data-map-kind="example">
-            <img id="dashboardMapImage" alt="" />
+            <svg id="dashboardMapShape" class="home-field-outline" viewBox="0 0 180 100" role="img"><path d="M0 25H180M0 50H180M0 75H180M45 0V100M90 0V100M135 0V100" fill="none" stroke="var(--ag-border)"/><rect hidden data-field-box fill="var(--ag-green)" fill-opacity=".12" stroke="var(--ag-green)" stroke-width="1.5"/></svg>
             <span class="dash-photo-label" id="dashboardMapKind" data-i18n="home.noSatellite">No satellite data</span>
             <div class="dash-map-controls">
               <button type="button" class="dash-icon-button" data-dashboard-route="map-layers" data-i18n-aria-label="home.layers" data-i18n-title="home.layers" data-route-view="map" data-route-detail="map-layers"><svg class="dash-icon" aria-hidden="true"><use href="#home-layers"></use></svg></button>
@@ -107,11 +107,11 @@
             </button>
           </div>
         </div>
-        <div class="dash-tiles"><template data-owner-slot="dashboard-primary-actions"></template></div>
-        <section class="dash-quick" aria-labelledby="dashboardQuickTitle">
+<section class="dash-quick" aria-labelledby="dashboardQuickTitle">
           <div><h3 id="dashboardQuickTitle" data-i18n="home.quick">Quick actions</h3><button type="button" data-dashboard-route="modules" data-i18n="home.viewAll" data-route-view="modules" data-startup-navigation>View all</button></div>
           <div class="dash-quick-grid"><template data-owner-slot="dashboard-quick-actions"></template></div>
         </section>
+<section class="home-public-monitor hv3-card"><div class="home-public-head"><strong data-i18n="home.climateDetail">Climate details</strong><small id="dashboardPublicSource">—</small></div><div class="home-public-grid"><div><span data-i18n="home.airVpd">airVpd</span><strong id="dashboardPublicAirVpd" dir="ltr">— kPa</strong></div><div><span data-i18n="home.dew">dew</span><strong id="dashboardPublicDew" dir="ltr">— °C</strong></div><div><span data-i18n="home.outsideTemp">outsideTemp</span><strong id="dashboardPublicOutside" dir="ltr">— °C</strong></div><div><span data-i18n="home.leafTemp">leafTemp</span><strong id="dashboardPublicLeaf" dir="ltr">— °C</strong></div><div><span data-i18n="home.rootTemp">rootTemp</span><strong id="dashboardPublicRoot" dir="ltr">— °C</strong></div><div><span data-i18n="home.carbon">carbon</span><strong id="dashboardPublicCarbon" dir="ltr">— ppm</strong></div></div></section>
         <button type="button" class="dash-alert" data-dashboard-route="alerts" data-route-owner="dashboard">
           <svg class="dash-icon" aria-hidden="true"><use href="#home-bell"></use></svg><strong><span data-i18n="home.alerts">Alerts</span> (<span id="dashboardAlertCount">—</span>)</strong><span id="dashboardAlertText" data-i18n="home.unavailable">No data</span><svg class="dash-icon" aria-hidden="true"><use href="#home-chevron"></use></svg>
         </button>
@@ -133,7 +133,7 @@
               <div class="hv3-metrics">
                 <button type="button" class="hv3-metric hv3-amber" data-dashboard-route="climate" data-route-view="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-thermal"/></svg><span data-i18n="science.air_temp_c">Air temperature</span><span><span id="homeV3Air" class="hv3-num" dir="ltr">—</span> <small>°C</small></span></button>
                 <button type="button" class="hv3-metric hv3-cyan" data-dashboard-route="climate" data-route-view="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-drop"/></svg><span data-i18n="science.rh_percent">Relative humidity</span><span><span id="homeV3Humidity" class="hv3-num" dir="ltr">—</span> <small>%</small></span></button>
-                <button type="button" class="hv3-metric hv3-violet" data-dashboard-route="climate" data-route-view="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-climate"/></svg><span data-i18n="home.lightIntensity">Light intensity</span><span><span id="homeV3Light" class="hv3-num" dir="ltr">—</span> <small>PPFD</small></span></button>
+                <button type="button" class="hv3-metric hv3-violet" data-dashboard-route="climate" data-route-view="climate"><svg class="hv3-icon" aria-hidden="true"><use href="#home-climate"/></svg><span data-i18n="home.lightIntensity">Light intensity</span><span><span id="homeV3Light" class="hv3-num" dir="ltr">—</span> <small id="homeV3LightUnit">lx</small></span></button>
               </div>
             </div>
             <button type="button" class="hv3-trend" data-dashboard-route="climate" data-home-climate="history" data-route-view="climate" data-route-detail="history">
@@ -145,7 +145,7 @@
           <div class="hv3-pair">
             <button type="button" class="hv3-card hv3-cyan hv3-field" data-dashboard-route="map" data-route-view="map">
               <span class="hv3-sectionhead"><svg class="hv3-icon" aria-hidden="true"><use href="#home-satellite"/></svg><b data-i18n="home.fieldAtlas">Field Atlas</b><span class="hv3-chevron" aria-hidden="true">›</span></span>
-              <span class="hv3-map"><img id="homeV3MapImage" alt="" hidden/><span id="homeV3MapEmpty"><svg class="hv3-icon" aria-hidden="true"><use href="#home-satellite"/></svg><small data-i18n="home.noSatellite">No satellite data</small></span></span>
+              <span class="hv3-map"><svg id="homeV3MapShape" class="home-field-outline" viewBox="0 0 180 100" role="img" hidden><path d="M0 25H180M0 50H180M0 75H180M45 0V100M90 0V100M135 0V100" fill="none" stroke="var(--ag-border)"/><rect data-field-box fill="var(--ag-green)" fill-opacity=".16" stroke="var(--ag-green)" stroke-width="2"/></svg><span id="homeV3MapEmpty"><svg class="hv3-icon" aria-hidden="true"><use href="#home-satellite"/></svg><small data-i18n="home.noSatellite">No satellite data</small></span></span>
               <span class="hv3-footer"><span>NDVI <span id="homeV3Ndvi" class="hv3-num" dir="ltr">—</span></span><span id="homeV3Area" class="hv3-num" dir="ltr">— ha</span></span>
             </button>
             <section class="hv3-card hv3-blue hv3-water">
@@ -166,10 +166,7 @@
               </div>
             </div>
           </section>
-          <section class="hv3-actions">
-            <div class="hv3-sectionhead"><span class="hv3-plus" aria-hidden="true">+</span><b data-i18n="home.quick">Quick actions</b><button type="button" data-dashboard-route="modules" data-route-view="modules" data-startup-navigation><span data-i18n="home.viewAll">View all</span> <span class="hv3-chevron" aria-hidden="true">›</span></button></div>
-            <div class="hv3-actiongrid"><template data-owner-slot="dashboard-mobile-actions"></template></div>
-          </section>
+<section class="home-public-monitor hv3-card"><div class="home-public-head"><strong data-i18n="home.climateDetail">Climate details</strong><small id="homeV3PublicSource">—</small></div><div class="home-public-grid"><div><span data-i18n="home.airVpd">airVpd</span><strong id="homeV3PublicAirVpd" dir="ltr">— kPa</strong></div><div><span data-i18n="home.dew">dew</span><strong id="homeV3PublicDew" dir="ltr">— °C</strong></div><div><span data-i18n="home.outsideTemp">outsideTemp</span><strong id="homeV3PublicOutside" dir="ltr">— °C</strong></div><div><span data-i18n="home.leafTemp">leafTemp</span><strong id="homeV3PublicLeaf" dir="ltr">— °C</strong></div><div><span data-i18n="home.rootTemp">rootTemp</span><strong id="homeV3PublicRoot" dir="ltr">— °C</strong></div><div><span data-i18n="home.carbon">carbon</span><strong id="homeV3PublicCarbon" dir="ltr">— ppm</strong></div></div></section>
         </div>
       </section>
 

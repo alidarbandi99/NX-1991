@@ -7,16 +7,15 @@ const set=(id,value)=>{const node=q(id);node.removeAttribute("data-i18n");node.t
 const from=(id,source)=>set(id,q(source).textContent);
 const chartColors=["var(--ag-amber)","var(--ag-cyan)"];
 
-export function mountHomeV3({i18n,formatted,getReading,getLabEvidence,getFieldLog}) {
+export function mountHomeV3({i18n,formatted,getReading,getLabEvidence,getFieldLog,getTrend}) {
   const t=key=>i18n.t("home."+key);
   const format=(n,digits=2)=>formatted(n,digits);
-  let failedImageUrl=null;
   function renderTrend(){
     const root=q("homeV3TrendPoints");
     root.replaceChildren();
     let visible=false;
     for(const [index,key] of ["air_temp_c","rh_percent"].entries()){
-      const points=(getFieldLog().observations || []).filter(row => Number.isFinite(row.minute) && Number.isFinite(row[key])).map(row => ({ minute: row.minute, value: row[key] })).sort((a,b)=>a.minute-b.minute);
+      const points=(getTrend?.() || []).filter(row => Number.isFinite(row[key])).map(row => ({ minute: Number(row.timestamp.slice(11,13))*60+Number(row.timestamp.slice(14,16))+Number(row.timestamp.slice(17,19)||0)/60, value: row[key] })).filter(row=>Number.isFinite(row.minute)).sort((a,b)=>a.minute-b.minute);
       if(!points.length)continue;
       visible=true;
       const low=Math.min(...points.map(p=>p.value)),high=Math.max(...points.map(p=>p.value)),span=high-low;
@@ -44,15 +43,18 @@ export function mountHomeV3({i18n,formatted,getReading,getLabEvidence,getFieldLo
     set("homeV3Alert",q("dashboardAlertCount").textContent==="—"?t("noEvidence"):alert);
     const stamp=q("dashboardClimateTime");
     set("homeV3ClimateTime",stamp.hidden?t("unavailable"):stamp.textContent);
-    set("homeV3Air",format(r?.air_temp_c));set("homeV3Humidity",format(r?.rh_percent));set("homeV3Light",format(r?.ppfd_umol_m2_s));
+    set("homeV3Air",format(r?.air_temp_c));set("homeV3Humidity",format(r?.rh_percent));set("homeV3Light",format(Number.isFinite(r?.illuminance_lux)?r.illuminance_lux:r?.ppfd_umol_m2_s));set("homeV3LightUnit",Number.isFinite(r?.illuminance_lux)||!Number.isFinite(r?.ppfd_umol_m2_s)?"lx":"µmol/m²/s");
+    for(const suffix of ["Source","AirVpd","Dew","Outside","Leaf","Root","Carbon"])from("homeV3Public"+suffix,"dashboardPublic"+suffix);
     set("homeV3Vpd",format(data?.physics?.leaf_vpd_kpa));from("homeV3VpdStatus","dashboardVpdStatus");
     const src=q("dashboardVpdPointer"),ptr=q("homeV3VpdPointer"),x=Number(src.getAttribute("cx"));
     const valid=!src.hasAttribute("hidden")&&Number.isFinite(x);
     ptr.setAttribute("visibility",valid?"visible":"hidden");
     if(valid){const angle=Math.PI*(1-Math.max(0,Math.min(1,(x-4)/302)));ptr.setAttribute("cx",90+68*Math.cos(angle));ptr.setAttribute("cy",84-68*Math.sin(angle));}
-    const map=q("homeV3MapImage"),url=q("dashboardMapImage").getAttribute("src");
-    if(url&&url!==failedImageUrl){if(map.getAttribute("src")!==url)map.src=url;map.hidden=false;}else{map.removeAttribute("src");map.hidden=true;}
-    q("homeV3MapEmpty").hidden=!map.hidden;
+    const map=q("homeV3MapShape"),shape=q("dashboardMapShape").querySelector("[data-field-box]");
+    map.toggleAttribute("hidden",shape.hasAttribute("hidden"));
+    const target=map.querySelector("[data-field-box]");
+    for(const attribute of ["x","y","width","height"])if(shape.hasAttribute(attribute))target.setAttribute(attribute,shape.getAttribute(attribute));
+    q("homeV3MapEmpty").hidden=!map.hasAttribute("hidden");
     from("homeV3Ndvi","dashboardNdvi");from("homeV3Area","dashboardArea");
     set("homeV3Irrigation",q("dashboardIrrigation").textContent.replace(/\s*m³$/,""));
     const log=getFieldLog(),today=localDay();
@@ -69,10 +71,9 @@ export function mountHomeV3({i18n,formatted,getReading,getLabEvidence,getFieldLo
     }
     renderTrend();
   }
-  q("homeV3MapImage").addEventListener("error",()=>{failedImageUrl=q("homeV3MapImage").getAttribute("src");q("homeV3MapImage").hidden=true;q("homeV3MapEmpty").hidden=false;});
   // Observe only the existing desktop presentation. No duplicated state, API writes or extra scientific calculations.
   const observer=new globalThis.MutationObserver(render);
   observer.observe(q("homeDashboard").querySelector(".home-v7-content"),{subtree:true,childList:true,characterData:true,attributes:true});
   render();
-  return { render, onView() { failedImageUrl=null; render(); } };
+  return { render, onView() { render(); } };
 }

@@ -1,3 +1,4 @@
+import { createPublicInformation } from "./public_information.js";
 import { applyPresentationTheme, applyPresentationScale } from "./platform_layout.js";
 import { DEFAULT_THEME, DEFAULT_UI_SCALE, THEME_STORAGE_KEY, migrateTheme, FALLBACK_UI_SCALES } from "./constants.js";
 import * as api from "./api.js";
@@ -75,7 +76,8 @@ async function init() {
   mark("agrinest:workspaces-mounted");
   const workspaces = [];
   const shell = createShellController({ i18n, workspaces, onError: failed });
-  const entries = await discoverWorkspaces(domains, { api, shell, notifications, i18n, display }, failed);
+  const publicInfo = createPublicInformation({onError:failed});
+  const entries = await discoverWorkspaces(domains, { api, shell, notifications, i18n, display, publicInfo }, failed);
   for (const item of entries) {
     if (item.status === "rejected") { failed(item.reason); continue; }
     if (item.value) workspaces.push(item.value);

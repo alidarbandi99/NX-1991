@@ -96,6 +96,7 @@ function installContributions(content, skipPreview = false, previewOnly = false)
   const slots = new Map(Array.from(document.querySelectorAll("template[data-owner-slot]"), node => [node.dataset.ownerSlot, node]));
   for (const fragment of content.querySelectorAll("template[data-owner-target]")) {
     const name = fragment.dataset.ownerTarget;
+    if (["dashboard-mobile-actions","dashboard-quick-actions","dashboard-primary-actions"].includes(name)) {fragment.remove();continue;}
     if (!(skipPreview && isPreviewSlot(name)) && (!previewOnly || isPreviewSlot(name))) {
       const order = Number(fragment.dataset.ownerOrder || 0);
       if (slots.has(name)) insertContribution(fragment.content, slots.get(name), order);
