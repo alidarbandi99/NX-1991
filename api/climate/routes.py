@@ -51,6 +51,7 @@ class ExpertQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     session: dict[str, Any] | None = None
     previous_topic: str | None = None
+    locale: str = Field(default="fa", pattern="^(fa|en|de|es|nl|zh)$")
 
 
 @router.post("/climate/expert-question")
@@ -58,8 +59,20 @@ def climate_expert_question(payload: ExpertQuestion) -> dict:
     from horticalc.climate.private_expert.conversation_intelligence import respond
     with request_input_errors():
         report = climate_manual(payload.reading)["scientific_report"]
-        outcome = respond(payload.question, report, payload.session)
-        return {**outcome["response"], "session": outcome["session"]}
+        from horticalc.climate.private_expert.conversation_intelligence import normalize_question
+        outcome = respond(normalize_question(payload.question, payload.locale), report, payload.session)
+        response = outcome["response"]
+        selection = report.get("model_selection") or {}
+        priority = (report.get("scenario_review") or {}).get("priority")
+        checks = [priority["verify"]] if priority and priority.get("verify") else []
+        if not selection.get("blocked"):
+            plans=(report.get("management_resolution") or {}).get("management_plan",[])
+            checks.extend(row["recommendation_fa"] for row in plans[:3] if row.get("recommendation_fa"))
+        if selection.get("question_fa"):
+            checks.append(selection["question_fa"])
+        return {**response, "answer": response["answer_fa"], "session": outcome["session"],
+                "recommendations": list(dict.fromkeys(checks)),
+                "model_selection": selection.get("selected"), "locale": payload.locale}
 
 
 @router.post("/climate/journal")

@@ -136,7 +136,7 @@ export function onlineClimateContext(snapshot){
   return ["Current climate (measured or derived, no identity):",report.reading.crop,report.reading.period,values.join(", "),targets.length?"Targets: "+targets.join(", "):""].filter(Boolean).join(" ");
 }
 // One explicit submission, no background retries, no tool access or HTML.
-export function mountChat(root,i18n,local,assistant){
+export function mountChat(root,i18n,local,assistant,api){
   const t=k=>i18n.t("climate.ai."+k);
   const element=(tag,key)=>{
     const n=document.createElement(tag);
@@ -149,7 +149,7 @@ export function mountChat(root,i18n,local,assistant){
   modes.className="cl-ai-modes";modes.append(offline,online,future);
   const chat=element("section"),log=element("div"),status=element("p"),question=element("textarea");
   chat.className="cl-free-chat";log.setAttribute("role","log");status.setAttribute("role","status");
-  question.dir="auto";question.rows=1;question.maxLength=1400;question.enterKeyHint="send";
+  question.dir="auto";question.rows=1;question.maxLength=1000;question.enterKeyHint="send";
   const send=element("button","submitChat"),stop=element("button","stop"),clear=element("button","erase");
   const composer=element("div"),notice=element("small","sharing"),options=element("div");
   composer.className="cl-compose";composer.append(question,send,stop);
@@ -160,6 +160,7 @@ export function mountChat(root,i18n,local,assistant){
   root.prepend(chat);
   let installing=false;
   let job,models,remote=false,restoring=true,activeSize=null;
+  let expertSession=null,expertReading=null;
   const installed=new Map();
   function modelLabel(){
     const label=downloads.querySelector("[data-model-state]");
@@ -178,8 +179,13 @@ export function mountChat(root,i18n,local,assistant){
   const history=()=>histories[Number(remote)];
   function render(){
     log.replaceChildren();
-    for(const {role,content} of history()){
+    for(const {role,content,recommendations} of history()){
       const n=element(role==="user"?"strong":"p");n.dir="auto";n.textContent=content;log.append(n);
+      if(recommendations?.length){
+        const list=element("ol");list.className="cl-chat-recommendations";list.dir="auto";
+        for(const recommendation of recommendations){const li=element("li");li.textContent=recommendation;list.append(li);}
+        log.append(list);
+      }
     }
     clear.hidden=!history().length;
     log.scrollTop=log.scrollHeight;
@@ -214,7 +220,7 @@ export function mountChat(root,i18n,local,assistant){
   }
   send.onclick=async()=>{
     const text=question.value.trim();
-    if(job||!text||(!remote&&restoring))return;
+    if(job||!text)return;
 
     const user={role:"user",content:text},task=job=new AbortController();
     const timer=setTimeout(()=>task.abort(),remote?60000:301000);
@@ -227,12 +233,36 @@ export function mountChat(root,i18n,local,assistant){
       };
       let result;
       if(remote)result=await askOnline(user,task.signal,preview);
-      else if(!assistant.getFile())throw Error("modelNotInstalled");
-      else result=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),assistant.context()),task.signal,progress,preview);
+      else {
+        const snapshot=assistant.context(),reading=snapshot?.report?.reading;
+        if(!reading) {
+          const message=i18n.getLocale()==="fa"?"ابتدا قرائت اقلیم را در تنظیمات ثبت کنید.":"Enter a climate reading in settings first.";
+          result={answer:message,model:"Climate"};
+        }else{
+          const key=JSON.stringify(reading);
+          if(expertReading!==key){expertReading=key;expertSession=null;}
+          const outcome=await api.postJson("/climate/expert-question",{
+            reading,question:text.slice(0,1000),session:expertSession,locale:i18n.getLocale()
+          },t("fallback"),{signal:task.signal});
+          task.signal.throwIfAborted();
+          if(JSON.stringify(assistant.context()?.report?.reading)!==key)throw Error("readingChanged");
+          expertSession=outcome.session;
+          result={answer:outcome.answer??outcome.answer_fa,model:"Climate & Physiology",recommendations:outcome.recommendations};
+          // Optional local language model adds natural-language explanation only
+          // after the scientific engine has supplied its grounded answer.
+          if(i18n.getLocale()!=="fa"&&assistant.getFile()){
+            try{
+              const explanation=await localInference(assistant.getFile(),dialogue(text,i18n.getLocale(),history(),
+                {...snapshot,groundedAnswer:result.answer}),task.signal,progress);
+              result.answer+="\n\n"+explanation.answer;
+            }catch(error){task.signal.throwIfAborted();}
+          }
+        }
+      }
       if(task!==job)return;
       task.signal.throwIfAborted();
       const rows=history();
-      rows.push(user,{role:"assistant",content:result.answer});
+      rows.push(user,{role:"assistant",content:result.answer,recommendations:result.recommendations});
       if(rows.length>24)rows.splice(0,2);
       question.value="";status.textContent=(remote?"":"AGRINEST ")+result.model;
     }catch(error){if(task===job){models=null;failed(task.signal.aborted?Error("timeout"):error);}}
@@ -244,7 +274,7 @@ export function mountChat(root,i18n,local,assistant){
   offline.onclick=()=>switchMode(false);online.onclick=()=>switchMode(true);
   stop.onclick=()=>{cancel();render();};
 
-  clear.onclick=()=>{cancel();releaseModel();history().length=0;question.value="";render();};
+  clear.onclick=()=>{cancel();releaseModel();history().length=0;expertSession=null;expertReading=null;question.value="";render();};
   const localFiles=new Map();
   const picker=element("input");
   picker.type="file";picker.accept=".gguf,application/octet-stream";picker.hidden=true;downloads.append(picker);

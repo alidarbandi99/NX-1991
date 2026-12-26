@@ -17,7 +17,7 @@ export function mountClimateCloud({ api, i18n, getReading, getLocalExpert, getLo
   const advancedRoot=document.createElement("details");const advancedHeading=document.createElement("summary");advancedHeading.textContent=i18n.t("climate.ai.advanced");advancedHeading.dataset.i18n="climate.ai.advanced";advancedRoot.append(advancedHeading);document.getElementById("climateSimpleReport").append(advancedRoot);
   const insights = mountInsights({api,i18n,getLocalReport,getDay,getBank,getContext,root:advancedRoot});
   const assistant=mountAssistant({root,api,i18n,getLocalReport,getBank,getDynamic});
-  const chat=mountChat(host,i18n,root,assistant);
+  const chat=mountChat(host,i18n,root,assistant,api);
   const resetInsights = ()=>{assistant.sync();insights.refresh();};
   const t = key => i18n.t("science." + key);
   const el = (tag, text) => createElement(tag, undefined, text || undefined);

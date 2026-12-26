@@ -7,8 +7,9 @@ import { parseAssayInput } from "../formatting.js";
 import { createElement } from "../dom.js";
 const groupKeys=[
  ["temperature",["air_temp_c","outside_temp_c","rh_percent","outside_rh_percent"]],
- ["root",["leaf_temp_c","rootzone_temp_c","rootzone_vwc_percent"]],
+ ["leaf",["leaf_temp_c"]],
  ["light",["ppfd_umol_m2_s","illuminance_lux","outside_ppfd_umol_m2_s","outside_illuminance_lux","outside_radiation_w_m2"]],
+ ["root",["rootzone_temp_c","rootzone_vwc_percent"]],
  ["gas",["co2_ppm","outside_co2_ppm","wind_m_s"]]
 ];
 export const limits={air_temp_c:[-40,70,.1],outside_temp_c:[-60,70,.1],leaf_temp_c:[-40,70,.1],rootzone_temp_c:[-40,70,.1],rh_percent:[0,100,1],outside_rh_percent:[0,100,1],rootzone_vwc_percent:[0,100,1],ppfd_umol_m2_s:[0,10000,10],outside_ppfd_umol_m2_s:[0,10000,10],illuminance_lux:[0,300000,100],outside_illuminance_lux:[0,300000,100],outside_radiation_w_m2:[0,2000,10],co2_ppm:[0,10000,10],outside_co2_ppm:[0,10000,10],wind_m_s:[0,150,.1]};
@@ -24,7 +25,7 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
     let grid=temp;
     if(group!=="temperature"){
       const section=createElement("section"), heading=createElement("h3");
-      section.className="climate-card cs-group";section.dataset.csGroup=group;heading.dataset.csLabel=group;
+      section.className="climate-card cs-group";section.dataset.csGroup=group;heading.dataset.csLabel=group==="leaf"?"leaf_temp_c":group;
       grid=createElement("div");grid.className="climate-grid cs-grid";
       section.append(heading,grid);extra.append(section);
     }
@@ -57,7 +58,7 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
   for(const [side,ppfd,lux,spectrum] of lightPairs){
     const first=inputs.get(ppfd).input.closest("label"), second=inputs.get(lux).input.closest("label");
     const select=createElement("select");select.className="cs-light-unit";select.id="climate-unit-"+side;
-    for(const value of ["ppfd","lux"]){const option=createElement("option");option.value=value;option.textContent=value==="ppfd"?"PPFD":"Lux";select.append(option);}
+    for(const value of ["lux","ppfd"]){const option=createElement("option");option.value=value;option.textContent=value==="ppfd"?"PPFD":"Lux";select.append(option);}
     // The unit selector is a real independent control; inactive numeric representations are never submitted.
     const container=createElement("div");container.className="cs-light-mode";const caption=createElement("span");caption.dataset.csLight=side;container.append(caption,select);
     const spectrumLabel=spectra.get(spectrum).select.closest("label");spectrumLabel.dataset.csSpectrum=side;
@@ -94,7 +95,7 @@ export function mountApprovedSettings({inputs,spectra,substrate,i18n}){
     }
     return false;
   }
-  function restoreModes(saved={}){for(const {select,ppfd,lux} of Object.values(modeControls)){select.value=saved?.[select.id] || (inputs.get(ppfd).input.value.trim()?"ppfd":inputs.get(lux).input.value.trim()?"lux":"ppfd");}syncModes();}
+  function restoreModes(saved={}){for(const {select,ppfd,lux} of Object.values(modeControls)){select.value=["lux","ppfd"].includes(saved?.[select.id]) ? saved[select.id] : (inputs.get(ppfd).input.value.trim()?"ppfd":"lux");}syncModes();}
   const controls=Object.fromEntries(Object.values(modeControls).map(({select})=>[select.id,select]));
   localize();
   return {syncModes,localize,excluded,restoreModes,controls};

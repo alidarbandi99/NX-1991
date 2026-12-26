@@ -808,3 +808,31 @@ def answer(question,result):
     return "\n".join(
         dict.fromkeys(lines)
     )
+
+
+def rootzone_potential(vwc_percent, parameters):
+    """Van Genuchten inverse retention, hydraulic head in metres to MPa.
+
+    Only a documented substrate-specific curve and explicit osmotic potential
+    permit a derived total root-zone potential; never assume zero osmotic stress.
+    """
+    from math import isfinite
+    keys = ("retention_theta_residual","retention_theta_saturated",
+            "retention_alpha_per_m","retention_n","retention_osmotic_potential_mpa")
+    values = [parameters.get(k) for k in keys]
+    if not parameters.get("parameter_reference") or not all(
+        isinstance(v,(int,float)) and not isinstance(v,bool) and isfinite(v)
+        for v in [vwc_percent,*values]
+    ):
+        return None
+    residual,saturated,alpha,n,osmotic = values
+    theta = vwc_percent/100
+    if not (0<=residual<theta<=saturated<=1 and alpha>0 and n>1 and osmotic<=0):
+        return None
+    effective=(theta-residual)/(saturated-residual)
+    try:
+        head=((effective**(-1/(1-1/n))-1)**(1/n))/alpha
+        total=-head*0.00980665+osmotic
+    except (OverflowError,ZeroDivisionError,ValueError):
+        return None
+    return total if isfinite(total) else None

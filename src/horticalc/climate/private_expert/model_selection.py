@@ -11,6 +11,64 @@ NAMES = {
 }
 
 
+
+# Model contracts: output path, upstream model(s), time basis. The registry
+# discovers available outputs of the existing private pipeline, not new solvers.
+MODEL_CONTRACTS = {
+    "physics": ("physics", (), "snapshot"),
+    "leaf": (BASE+".coupled_solution", ("physics",), "snapshot"),
+    "energy": (BASE+".coupled_energy.solution", ("physics",), "snapshot"),
+    "dynamic": (DYNAMIC, ("physics",), "history"),
+    "morphology": (DYNAMIC+".plant_morphology", (), "structure"),
+    "canopy_light": (DYNAMIC+".canopy_light_layers", ("morphology",), "snapshot"),
+    "carbon_budget": (DYNAMIC+".canopy_carbon_budget", ("canopy_light",), "day"),
+    "mesophyll": (DYNAMIC+".mesophyll", (), "parameter"),
+    "photoprotection": (DYNAMIC+".photoprotection", (), "parameter"),
+    "plant_air": (BASE+".plant_air_projection", ("dynamic",), "forecast"),
+    "screening": ("scenario_review.baseline", ("physics",), "conditional"),
+}
+
+def plan(report, eligible):
+    from graphlib import TopologicalSorter
+    order = list(TopologicalSorter({k:v[1] for k,v in MODEL_CONTRACTS.items()}).static_order())
+    discovered = {}
+    for key in order:
+        path, dependencies, basis = MODEL_CONTRACTS[key]
+        item = get(report,path)
+        status = item.get("status") if isinstance(item,dict) else None
+        available = bool(item) if isinstance(item,dict) else False
+        if key in eligible:
+            available = eligible[key]
+        elif key == "plant_air":
+            available = available and item.get("forecast_valid") is True
+        elif status and any(x in status for x in ("missing","invalid","required","insufficient","failed")):
+            available = False
+        discovered[key] = dict(path=path,status=status,time_basis=basis,
+            eligible=available,dependencies=list(dependencies),
+            unavailable_dependencies=[d for d in dependencies if not discovered[d]["eligible"]])
+    return {"dependency_order":order,"models":discovered,
+            "available":[k for k,e in discovered.items() if e["eligible"]],
+            "deferred":[k for k,e in discovered.items() if not e["eligible"]],
+            "fallback_chain":[k for k in ("dynamic","energy","leaf","screening","physics") if eligible[k]]}
+
+def reconcile(leaf,energy,measured,eligible,data):
+    # A modeled leaf solve and a measured-temperature solve are alternative
+    # hypotheses for the same instant, not interchangeable observations.
+    result = {"status":"not_comparable","comparisons":[]}
+    if not (eligible["leaf"] and eligible["energy"] and numeric(measured)):
+        return result
+    e = energy.get("physiology") or {}
+    for key,unit in ((A,"umol CO2/m2 leaf/s"),("transpiration_mmol_m2_s","mmol H2O/m2 leaf/s")):
+        x,y = leaf.get(key),e.get(key)
+        if numeric(x) and numeric(y):
+            result["comparisons"].append(dict(metric=key,unit=unit,measured_temperature_model=x,
+                     energy_temperature_model=y,delta=y-x))
+    result.update(status="conditional_alternatives",measured_leaf_temp_c=measured,
+                  predicted_leaf_temp_c=energy.get(T),
+                  temperature_error_bound=(data.get("sensor_error_bounds") or {}).get(T))
+    return result
+
+
 def select(data, report):
     review = report["scenario_review"]
     profile = review["profile"]
@@ -115,7 +173,13 @@ def select(data, report):
     lines.extend(review["conflicts"])
     if question:
         lines.append(question)
-    return dict(selected=selected, eligible=eligible, scope=review["environment"],
+    execution = plan(report,eligible)
+    reconciliation = reconcile(leaf,energy,measured,eligible,data)
+    execution["primary"] = selected
+    execution["combined_evidence"] = [k for k in execution["available"] if k != selected]
+    execution["blocked_by_conflicts"] = bool(reasons or hazard or c4)
+    return dict(selected=selected, eligible=eligible, execution_plan=execution,
+        reconciliation=reconciliation, scope=review["environment"],
         cultivar=data.get("cultivar"), stage=profile["stage"], crop=crop,
         calibration=calibrated.get("status"), co_limitations=candidates,
         energy_comparisons=comparisons, question_fa=question, lines_fa=lines,

@@ -279,8 +279,15 @@ def one_step(old,gs_old,f,p,dt):
                 "hydraulic calibration domain exceeded"
             )
 
+        # Memory is solved for the same hydraulic endpoint as gas exchange,
+        # without advancing the stored state during numerical iterations.
+        response_parameters = p
+        if "_prior_stress" in p:
+            from .physiological_memory import advance as advance_memory
+            memory = advance_memory(p["_prior_stress"],1-hydraulic_factor(psi,p),dt,p["memory_tau_s"])
+            response_parameters = dict(p,g1=p["g1"]*(1-.5*memory))
         target = stomatal_target(
-            a,x["leaf_vpd_kpa"],psi,f,p
+            a,x["leaf_vpd_kpa"],psi,f,response_parameters
         )
 
         gnext = advance(
@@ -329,9 +336,14 @@ def one_step(old,gs_old,f,p,dt):
                 "invalid stomatal iteration"
             )
 
-    raise ArithmeticError(
-        "coupled nonlinear solver not converged"
-    )
+    # A non-contracting fixed point can still have an admissible bracketed root.
+    # Retain exactly the same residual and never advance water or carbon twice.
+    gs = bisect(lambda g: state_at(g)["stomatal_residual"],p["g0"],p["gs_max"],tol=1e-8)
+    s = state_at(gs)
+    if abs(s["energy_residual_w_m2"])>1e-6 or abs(s["carbon_residual_umol_m2_s"])>1e-6 or abs(s["hydraulic"]["mass_residual_mmol"])>1e-6:
+        raise ArithmeticError("dynamic balance residual exceeded")
+    s.update(iterations=100,numerical_validation=True,solver_fallback="bracketed_stomata")
+    return s
 
 def ca_flux(gs,ci,f):
     gc = 1/(
@@ -481,6 +493,8 @@ def _solve_dynamic(data):
     uptake_total = 0.0
     storage_total = 0.0
     duration_total = 0.0
+    photons_total = 0.0
+    absorbed_total = 0.0
 
     from .plant_feedback import PlantFeedback
     feedback = PlantFeedback(data)
@@ -490,6 +504,13 @@ def _solve_dynamic(data):
     from math import ceil
 
     for index,f in enumerate(history):
+        potential_source="explicit_forcing"
+        if isinstance(f,dict) and f.get("soil_psi_mpa") is None:
+            from .dynamic_hydraulics import rootzone_potential
+            potential=rootzone_potential(f.get("rootzone_vwc_percent"),p)
+            if potential is not None:
+                f=dict(f,soil_psi_mpa=potential)
+                potential_source="calibrated_retention_and_osmotic_potential"
         if not isinstance(f,dict) or not all(
             finite(f.get(k)) for k in FORCING
         ):
@@ -586,9 +607,13 @@ def _solve_dynamic(data):
             )
 
             duration_total += dt
+            photons_total += f["ppfd"]*dt/1e6
+            absorbed_total += s["effective_ppfd"]*dt/1e6
 
             rows.append({
                 **s,
+                "soil_psi_mpa":f["soil_psi_mpa"],
+                "soil_psi_source":potential_source,
                 "time_s":
                     f["start_time_s"]+(j+1)*dt,
                 "duration_s":dt,
@@ -611,6 +636,9 @@ def _solve_dynamic(data):
         "errors":errors,
         "summary":{
             "duration_s":duration_total,
+            "incident_light_integral_mol_m2": photons_total,
+            "effective_leaf_light_integral_mol_m2": absorbed_total,
+            "light_integral_is_complete_day": False,
             "net_co2_mol_plant":carbon_total,
             "net_carbon_g_plant":
                 carbon_total*12.0107,
@@ -1027,15 +1055,27 @@ def analyze(data):
     result["crop_physiology"] = crop
     if prepared.get("sensitivity_config") is not None:
         result["sensitivity"] = physiological_sensitivity.analyze(prepared,result,_solve_dynamic)
-    result["mesophyll"] = mesophyll_science.analyze(prepared)
-    result["photoprotection"] = photoprotection_science.analyze(prepared)
-    if isinstance(prepared.get("plant_morphology"),dict):
-        result["plant_morphology"] = plant_morphology.analyze(prepared["plant_morphology"])
-    result["carbon_capacity"] = carbon_capacity.analyze(prepared)
-    layers = result["canopy_light_layers"] = canopy_light_layers.analyze(prepared)
-    result["canopy_carbon_budget"] = canopy_carbon_budget.analyze(prepared,layers)
-    result["physiological_reasoning"] = physiological_reasoning.analyze(prepared,result)
-    result["multivariate_sensitivity"] = multivariate_sensitivity.analyze(prepared,result)
+    # Resolve each registered model only once. The existing model owners retain
+    # their own input applicability checks; unavailable inputs do not erase other evidence.
+    from graphlib import TopologicalSorter
+    models = {
+        "mesophyll": ((), lambda: mesophyll_science.analyze(prepared)),
+        "photoprotection": ((), lambda: photoprotection_science.analyze(prepared)),
+        "plant_morphology": ((), lambda: plant_morphology.analyze(prepared["plant_morphology"]) if isinstance(prepared.get("plant_morphology"),dict) else None),
+        "carbon_capacity": (("plant_morphology",), lambda: carbon_capacity.analyze(prepared)),
+        "canopy_light_layers": (("plant_morphology",), lambda: canopy_light_layers.analyze(prepared)),
+        "canopy_carbon_budget": (("canopy_light_layers","carbon_capacity"), lambda: canopy_carbon_budget.analyze(prepared,result["canopy_light_layers"])),
+        "physiological_reasoning": (("mesophyll","photoprotection","carbon_capacity","canopy_carbon_budget"), lambda: physiological_reasoning.analyze(prepared,result)),
+        "multivariate_sensitivity": (("physiological_reasoning",), lambda: multivariate_sensitivity.analyze(prepared,result)),
+    }
+    execution = []
+    for name in TopologicalSorter({k:v[0] for k,v in models.items()}).static_order():
+        value = models[name][1]()
+        if value is not None:
+            result[name] = value
+        execution.append(dict(model=name,dependencies=list(models[name][0]),
+                              status=value.get("status","evaluated") if isinstance(value,dict) else "not_applicable"))
+    result["model_execution"] = execution
     result["references"] = list(dict.fromkeys(result["references"] + [
         ref for part in result.values() if isinstance(part,dict)
         for ref in part.get("references",[])]))

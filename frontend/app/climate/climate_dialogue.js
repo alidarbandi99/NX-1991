@@ -26,6 +26,7 @@ export function dialogue(text,locale,history,snapshot){
     Number.isFinite(snapshot.report.physics?.leaf_dewpoint_margin_c)?
       "leaf minus dewpoint C "+snapshot.report.physics.leaf_dewpoint_margin_c:null,
     snapshot.analysis?.incomplete?"incomplete journal":null,
+    snapshot.groundedAnswer?"Specialized engine result: "+snapshot.groundedAnswer.slice(0,1500):null,
     snapshot.analysis?.lightMinutes&&Number.isFinite(snapshot.analysis.photons)?"light mol/m² "+snapshot.analysis.photons+" over "+snapshot.analysis.lightMinutes+" minutes":null
   ].filter(Boolean).join("\n"):"";
   // Only prune complete oldest pairs. Retain the current question and observations.

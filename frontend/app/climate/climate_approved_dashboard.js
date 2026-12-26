@@ -170,7 +170,7 @@ function renderTrend(el,spec,current,a,va,minute){
   return state;
 }
 function chart(spec,{a,b,va,vb,minute},current){
-  const x=48,y=8,w=330,h=119,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
+  const x=55,y=12,w=323,h=115,c=color(spec.c||"outside"),blue=color("inside"),values=[...a,...b].map(p=>p.value);
   const min=Math.min(spec.min,...values),max=Math.max(spec.max,...values),step=(max-min)/Math.min(7,Math.ceil((max-min)/spec.step));
   const times=[...a,...b].map(point=>point.minute);
   const first=Math.min(...times),last=Math.max(...times);
@@ -188,10 +188,10 @@ function chart(spec,{a,b,va,vb,minute},current){
   el.querySelectorAll(".cv-key small").forEach((node,i)=>{node.textContent=t(i?"outsideLabel":"inside");});
   const plot=svg("svg",{class:"cv-lineplot",viewBox:"0 0 394 158",direction:"ltr",role:"img","aria-label":t(spec.label),"font-size":"var(--ag-type-size-14px)"});
   const grid=svg("g",{stroke:color("grid"),"stroke-width":1});
-  for(let v=min;v<=max+step/100;v+=step){const p=yy(v);grid.append(svg("line",{x1:x,x2:x+w,y1:p,y2:p}),txt(x-12,p+5,n(Math.round(v))+(spec.unit==="%"?"%":spec.unit==="°C"?"°":""),{"text-anchor":"end"}));}
+  for(let v=min;v<=max+step/100;v+=step){const p=yy(v);grid.append(svg("line",{x1:x,x2:x+w,y1:p,y2:p}),txt(x-12,p+5,n(Math.round(v))+(spec.unit==="%"?"%":spec.unit==="°C"?"°":""),{"text-anchor":"end",stroke:"none"}));}
   for(let index=0;index<=4;index++){
     const time=start+index*interval,p=xx(time);
-    grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,clock.format(Math.floor(time/60))+":"+clock.format(time%60),{"text-anchor":index===4?"end":"middle"}));
+    grid.append(svg("line",{x1:p,x2:p,y1:y,y2:y+h}),txt(p,149,clock.format(Math.floor(time/60))+":"+clock.format(time%60),{"text-anchor":index===4?"end":"middle",stroke:"none"}));
   }
   const coincident=a.length===b.length&&a.every((point,i)=>point.minute===b[i].minute&&point.value===b[i].value);
   plot.append(grid,svg("path",{d:"M"+x+" "+y+"V"+(y+h)+"H"+(x+w),stroke:color("axis"),"stroke-width":1,fill:"none"}));
@@ -205,8 +205,8 @@ function chart(spec,{a,b,va,vb,minute},current){
     const missing=!a.length&&!b.length?"":(a.length<2&&b.length<2?"":t(a.length<2?"inside":"outsideLabel")+" · ");
     const hint=missing+(hints[locale()]||hints.en);
     el.title=hint;
-    if(!a.length&&!b.length)plot.append(txt(x+w/2,y+h/2+6,hint,{"font-size":19}));
-    else plot.setAttribute("aria-label",t(spec.label)+" · "+hint);
+    const note=createElement("small");note.className="cv-chart-note";note.textContent=hint;el.append(note);
+    plot.setAttribute("aria-label",t(spec.label)+" · "+hint);
   }
   return el;
 }

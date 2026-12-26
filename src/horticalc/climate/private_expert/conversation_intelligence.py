@@ -267,3 +267,27 @@ def evidence_response(question,expanded,report,state):
         if ids:
             state["scenario_ids"]=ids
     return response
+
+# Translate only topic cues into the existing domain vocabulary; numeric values
+# and user text remain intact. This is query routing, not a translation model.
+QUERY_CUES = {
+    "دما": ("temperature","temperatur","temperatura","温度"),
+    "رطوبت": ("humidity","feuchtigkeit","humedad","vochtigheid","湿度"),
+    "نور": ("light","licht","luz","光照"),
+    "ریشه": ("root","wurzel","raíz","wortel","根"),
+    "فتوسنتز": ("photosynthesis","fotosynthese","fotosíntesis","光合作用"),
+    "تعرق": ("transpiration","transpiración","verdamping","蒸腾"),
+    "روزنه": ("stomata","spaltöffnung","estoma","huidmond","气孔"),
+    "راهکار": ("recommend","empfehlung","recomendación","advies","建议"),
+    "تاریخچه": ("history","verlauf","historial","geschiedenis","历史"),
+    "مقایسه": ("compare","vergleich","comparar","vergelijken","比较"),
+    "عدم قطعیت": ("uncertainty","unsicherheit","incertidumbre","onzekerheid","不确定"),
+    "چرا": ("why","warum","por qué","waarom","为什么"),
+}
+
+def normalize_question(question, locale):
+    if locale == "fa":
+        return question
+    normalized = normalize(question)
+    cues = [topic for topic,words in QUERY_CUES.items() if any(word in normalized for word in words)]
+    return (question[:max(1,1000-1-len(" ".join(cues)))]+" "+" ".join(cues)).strip() if cues else question

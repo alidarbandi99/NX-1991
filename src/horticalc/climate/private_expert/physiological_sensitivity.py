@@ -15,6 +15,8 @@ FACTORS = {
     "co2_ppm":"غلظت دی اکسید کربن",
     "ppfd":"نور فتوسنتزی",
     "soil_psi_mpa":"پتانسیل آب محیط ریشه",
+    "rootzone_temp_c":"دمای محیط ریشه",
+    "rootzone_vwc_percent":"رطوبت حجمی محیط ریشه",
     "gbw":"هدایت لایه مرزی",
     "pressure_kpa":"فشار هوا",
     "absorbed_shortwave_w_m2":"تابش کوتاه موج جذب شده",
@@ -32,6 +34,12 @@ OUTPUTS = {
     "assimilation_umol_m2_s":"فتوسنتز خالص",
     "gs_mol_m2_s":"هدایت روزنه ای",
     "leaf_psi_mpa":"پتانسیل آب برگ",
+    "stress_memory":"حافظه تنش",
+    "damage":"آسیب نوری",
+    "growth_g_c":"رشد تجمعی کربن",
+    "area_gain_m2":"افزایش سطح برگ",
+    "reserve_sugar_g_c":"ذخیره قند",
+    "reserve_starch_g_c":"ذخیره نشاسته",
 }
 
 def numeric(x):
@@ -75,6 +83,12 @@ def metrics(result):
         summary["final_psi_mpa"][2]
     )
 
+    for key in ("stress_memory","damage","growth_g_c","area_gain_m2"):
+        if numeric(last.get(key)):
+            out[key] = last[key]
+    for key in ("sugar_g_c","starch_g_c"):
+        if numeric((last.get("reserve") or {}).get(key)):
+            out["reserve_"+key] = last["reserve"][key]
     if not all(numeric(v) for v in out.values()):
         return None
 
@@ -86,6 +100,8 @@ def perturb(data,changes):
 
     for row in d["coupled_dynamic_history"]:
         for key,delta in changes.items():
+            if row.get(key) is None:
+                raise ValueError("unavailable forcing: "+key)
             row[key] += delta
 
     return d
@@ -190,7 +206,7 @@ def analyze(data,baseline,solver):
         valid_steps[key] = h
         derivatives[key] = {}
 
-        for metric in OUTPUTS:
+        for metric in (m for m in OUTPUTS if m in base and m in low and m in high):
             slope = (
                 high[metric]-low[metric]
             )/(2*h)
@@ -250,7 +266,7 @@ def analyze(data,baseline,solver):
             ):
                 continue
 
-            for metric in OUTPUTS:
+            for metric in (m for m in OUTPUTS if all(m in r for r in (pp,pm,mp,mm))):
                 mixed = (
                     pp[metric]-pm[metric]
                     -mp[metric]+mm[metric]
@@ -267,13 +283,14 @@ def analyze(data,baseline,solver):
     # First-order uncertainty propagation.
     # Independence must be explicitly declared.
     if config.get("independent_errors") is True:
-        for metric in OUTPUTS:
+        for metric in (m for m in OUTPUTS if m in base):
             components = {}
             missing = []
 
             for key,u in uncertainties.items():
                 if (
                     key not in derivatives
+                    or metric not in derivatives[key]
                     or not numeric(u)
                     or u<0
                 ):

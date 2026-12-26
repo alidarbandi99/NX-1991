@@ -58,7 +58,7 @@ def variants(f,environment,air):
             yield "carbon",dict(f,co2_ppm=f["co2_ppm"]+50)
         if air:
             yield "exchange",{**f,**{k:air[k] for k in ("air_temp_c","rh_percent","co2_ppm")}}
-    if f["soil_psi_mpa"]<=-.05:
+    if f.get("soil_psi_mpa") is not None and f["soil_psi_mpa"]<=-.05:
         yield "root",dict(f,soil_psi_mpa=f["soil_psi_mpa"]+.05)
 
 def review(d,report):
@@ -89,6 +89,8 @@ def review(d,report):
     if dynamic.get("status")=="converged":
         prev=dynamic["rows"][-1]
         f=dict(d["coupled_dynamic_history"][-1],start_time_s=prev["time_s"],duration_s=prev["duration_s"])
+        if f.get("soil_psi_mpa") is None:
+            f["soil_psi_mpa"]=prev.get("soil_psi_mpa")
         p=dict(d["coupled_dynamic_parameters"],initial_gs=prev["gs_mol_m2_s"],
                initial_psi=prev["hydraulic"]["potentials"])
         d=dict(d,_continued_state=prev)
@@ -373,6 +375,7 @@ def numeric_question(text,report,state):
         context=dict(replay["context"])
         if "rootzone_temp_c" in values:
             context["rootzone_temp_c"]=values["rootzone_temp_c"]
+            f["rootzone_temp_c"]=values["rootzone_temp_c"]
         for key in ("air_temp_c","rh_percent","co2_ppm"):
             if key in values:
                 f[key]=values[key]

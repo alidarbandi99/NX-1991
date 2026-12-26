@@ -88,6 +88,13 @@ class DynamicPhysiologyParameters(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     parameter_reference: str = Field(min_length=8, max_length=1000)
     gm: float | None = Field(default=None, gt=0, le=5)
+    retention_theta_residual: float | None = Field(default=None, ge=0, lt=1)
+    retention_theta_saturated: float | None = Field(default=None, gt=0, le=1)
+    retention_alpha_per_m: float | None = Field(default=None, gt=0, le=10000)
+    retention_n: float | None = Field(default=None, gt=1, le=20)
+    retention_osmotic_potential_mpa: float | None = Field(default=None, ge=-10, le=0)
+    sink_feedback_half_saturation_g_c: float | None = Field(default=None, gt=0, le=100000.0)
+    sink_feedback_min_fraction: float | None = Field(default=None, gt=0, le=1)
     memory_tau_s: float | None = Field(default=None, gt=0, le=100000000.0)
     damage_rate_s: float | None = Field(default=None, ge=0, le=1)
     repair_rate_s: float | None = Field(default=None, ge=0, le=1)
@@ -154,7 +161,9 @@ class DynamicPhysiologyForcing(BaseModel):
     ppfd: float
     pressure_kpa: float
     gbw: float
-    soil_psi_mpa: float
+    soil_psi_mpa: float | None = None
+    rootzone_vwc_percent: float | None = Field(default=None, ge=0, le=100)
+    rootzone_temp_c: float | None = Field(default=None, ge=-40, le=70)
     emissivity: float
     heat_transfer_w_m2_k: float
     absorbed_shortwave_w_m2: float

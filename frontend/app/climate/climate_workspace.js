@@ -731,6 +731,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     onNavigate(action, {replace: !q("climateDetailPanel").hidden});
   }
   function renderDetail(action) {
+    restoreSettingsOrder();
     const key=action || "overview";
     setMode(false);
     selectClimateDetail(key,i18n,onBack);
@@ -738,38 +739,16 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     cloud?.place(key);
     record.hidden=consult.hidden=true;
     if (key === "overview") { refreshOverview(); loadOverviewHistory(true); scheduleManualCalculation(); return; }
-    if (["readings","calculate"].includes(key)) { settings?.localize(); settings?.syncModes(); refreshOverview(); }
+    if (["readings","calculate"].includes(key)) { applySettingsOrder(); settings?.localize(); settings?.syncModes(); refreshOverview(); }
     if (key === "reports") {renderSimpleReport();cloud.showLocal();
       const host=q("climateSimpleReport");
-      if(i18n.getLocale()==="fa" && !q("climateExpertQuestion")){
-        const panel=document.createElement("section");
-        const label=document.createElement("label");label.textContent="پرسش تخصصی اقلیم (آفلاین)";
-        const input=document.createElement("input");input.id="climateExpertQuestion";input.maxLength=1000;label.append(input);
-        const button=document.createElement("button");button.type="button";button.textContent="تحلیل پرسش";
-        const output=document.createElement("p");output.setAttribute("role","status");output.style.whiteSpace="pre-wrap";
-        let conversation=null, readingKey=null;
-        input.addEventListener("keydown",event=>{
-          if(event.key==="Enter"&&!event.isComposing){event.preventDefault();button.click();}
-        });
-        button.addEventListener("click",async()=>{
-          if(button.disabled||!session.report?.reading||!input.value.trim())return;
-          const reading=session.report.reading, key=JSON.stringify(reading);
-          if(key!==readingKey){conversation=null;readingKey=key;}
-          button.disabled=true;
-          const asked=input.value;
-          output.textContent="در حال بررسی قرائت و شواهد…";
-          try{
-            const result=await api.postJson("/climate/expert-question",{reading,question:input.value,session:conversation},t("invalid"));
-            if(JSON.stringify(session.report?.reading)!==key){conversation=null;output.textContent="قرائت تغییر کرد. پرسش را دوباره بررسی کنید.";return;}
-            conversation=result.session;output.textContent=result.answer_fa;
-            if(input.value===asked)input.value="";
-          }catch(error){output.textContent=error.message;}finally{button.disabled=false;}
-        });
-        const reset=document.createElement("button");reset.type="button";reset.textContent="گفت‌وگوی جدید";reset.addEventListener("click",()=>{if(button.disabled)return;conversation=null;output.textContent="";input.value="";});panel.append(reset);
-        panel.append(label,button,output);host.append(panel);
+      if(!q("climateExpertQuestion")){
+        const button=element("button",i18n.t("climate.ai.chat"));button.id="climateExpertQuestion";
+        button.type="button";button.dataset.i18n="climate.ai.chat";
+        button.onclick=()=>openOverviewDetail("online");host.append(button);
       }
     }
-    if (key === "online") { q("climateCloudForm").hidden=true; q("climateComingSoon").textContent=i18n.getLocale()==="fa"?"به‌زودی":"Coming Soon"; }
+    if (key === "online") { q("climateCloudForm").hidden=false; q("climateComingSoon").hidden=true; cloud.showLocal(); }
     if (key === "history") void loadHistory();
     if (key === "reference") renderReferences(referenceBank,i18n);
     targetPicker?.refresh();
@@ -777,7 +756,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   }
   function openCard(action) {
     if (action === "reports") { renderSimpleReport(); q("climateSimpleDownload").click(); return; }
-    const field = inputs.get(action);
+    const field = inputs.get(action==="ppfd_umol_m2_s"&&settings?.controls["climate-unit-inside"]?.value==="lux"?"illuminance_lux":action);
     if (field) return edit(field.input, field.title.textContent);
     const id = {zone:"climateZone", crop:"climateExpertCrop", period:"climateExpertPeriod"}[action];
     if (id) return edit(q(id), climateText(i18n.getLocale(), action === "zone" ? "zone_id" : action));
@@ -813,6 +792,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   const accordionSpecs=[
     [q("climateContextPanel"),"اطلاعات پایه و محصول","Basic information"],
     [q("climateMeasurementPanel"),"دما و رطوبت","Temperature & humidity"],
+    [q("climateExtraFields").querySelector('[data-cs-group="leaf"]'),"دمای سطح برگ","Leaf surface temperature"],
     [q("climateExtraFields").querySelector('[data-cs-group="light"]'),"نور و تابش","Light & radiation"],
     [q("climateExtraFields").querySelector('[data-cs-group="root"]'),"برگ و محیط ریشه","Leaf & root zone"],
     [q("climateExtraFields").querySelector('[data-cs-group="gas"]'),"گازها و جریان هوا","Gas & airflow"],
@@ -824,6 +804,28 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
     [advancedPanel,"فیزیولوژی پیشرفته و کالیبراسیون","Advanced physiology & calibration"]
   ];
   const extraRoot=q("climateExtraFields");
+  // Move the existing cards only; restore canonical parents before another route.
+  const orderedCards=[...accordionSpecs.slice(0,9).map(([node])=>node),
+    q("climateEquipmentPanel"),advancedPanel,hydraulicPanel,
+    physiologyForm.panels[0],physiologyForm.panels[1],q("climateTargetsPanel"),
+    physiologyForm.panels[4],physiologyForm.panels[2],physiologyForm.panels[3]
+  ].filter(Boolean);
+  const settingsCards=[...new Set(orderedCards)];
+  const origins=new Map();
+  function applySettingsOrder(){
+    if(origins.size)return;
+    const anchor=q("climateSettingsActions");
+    for(const node of settingsCards){
+      const marker=document.createComment("climate-settings-position");
+      node.before(marker); origins.set(node,marker); anchor.before(node);
+    }
+    q("climateExtraPanel").hidden=!extraRoot.children.length;
+  }
+  function restoreSettingsOrder(){
+    for(const [node,marker] of origins){marker.replaceWith(node);}
+    origins.clear();
+  }
+
   for(const [node] of accordionSpecs)if(node?.parentElement===extraRoot)extraRoot.append(node);
   for(const [node,fa,en] of accordionSpecs){
     if(!node)continue;
@@ -861,7 +863,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack }) {
   scheduleManualCalculation();
   i18n.onLocaleChange(() => {
     localizeMorphology();
-    if (!q("climateDetailPanel").hidden) selectClimateDetail(q("climateDetailPanel").dataset.navigationKey,i18n,onBack);
+    if (!q("climateDetailPanel").hidden) { const key=q("climateDetailPanel").dataset.navigationKey; restoreSettingsOrder(); selectClimateDetail(key,i18n,onBack); if(["readings","calculate"].includes(key))applySettingsOrder(); }
     equipmentControls.localize();
     refreshCropLabels();
     refreshSpectra();
