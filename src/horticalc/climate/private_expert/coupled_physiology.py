@@ -4,7 +4,7 @@ Fixed measured leaf temperature.
 Steady-state carbon and hydraulic coupling.
 """
 
-from math import isfinite, exp
+from math import isfinite, exp, sqrt
 from .photosynthesis_science import fvcb, electron_transport
 from .gas_exchange_science import medlyn
 
@@ -191,6 +191,31 @@ def solve(data):
     if gm is not None and (not num(gm) or gm<=0):
         return {"status":"invalid_mesophyll_conductance"}
 
+    def conductance_root(fn, low, high, upper):
+        # Safeguarded regula falsi. Preserve bracket, force periodic bisection,
+        # and verify the actual residual rather than accepting a narrow interval.
+        lower = fn(low)
+        if not num(lower) or not num(upper) or lower > 0 or upper < 0:
+            return bisect(fn, low, high)
+        if abs(lower) <= 1e-9:
+            return low
+        if abs(upper) <= 1e-9:
+            return high
+        for step in range(24):
+            x = low - (high-low) * (lower/(upper-lower))
+            if not low < x < high or step % 5 == 4:
+                x = (low+high)/2
+            value = fn(x)
+            if not num(value):
+                return bisect(fn, low, high)
+            if abs(value) <= 1e-9:
+                return x
+            if value < 0:
+                low, lower = x, value
+            else:
+                high, upper = x, value
+        return bisect(fn, low, high)
+
     def state(cc):
         bio = biochemical(cc)
 
@@ -206,23 +231,23 @@ def solve(data):
         ci = cc+a/gm if gm else cc
         cs = ca-a/gbc
 
-        if cs<=0:
+        if not isfinite(a) or not isfinite(cs) or cs<=0:
             return None
+
+        carbon_term = 1.6*a/cs
 
         def evaluate(gs):
             gw = series(gs,gbw)
             e = gw*deficit/p*1000
 
-            # Surface vapor pressure from boundary flux.
-            surface_e = ea+(e/1000)*p/gbw
-            ds = es(tl)-surface_e
-
-            if ds<=0:
+            # Algebraically identical surface deficit without subtracting
+            # two nearly equal vapour pressures at high conductance.
+            ds = deficit * (gbw/(gbw+gs))
+            if ds <= 0 or not isfinite(ds):
                 return None
-
-            target = medlyn(a,cs,ds,g0,g1)
-
-            if target is None:
+            # Medlyn inputs already checked at solve/state entry.
+            target = g0 + carbon_term*(1+g1/sqrt(ds))
+            if not isfinite(target):
                 return None
 
             psi = None
@@ -261,7 +286,7 @@ def solve(data):
         else:
             return None
 
-        gs = bisect(gs_residual,g0,hi)
+        gs = conductance_root(gs_residual,g0,hi,r)
 
         if gs is None:
             return None
@@ -525,6 +550,8 @@ def _cl141_previous_analyze(data):
     thermal = thermal_analyze(greenhouse_data)
     from .greenhouse_thermodynamics import plant_air_projection
     feedback = plant_air_projection(greenhouse_data,dynamic,thermal["solution"],flux_sources)
+    from .greenhouse_thermodynamics import paired_exchange
+    feedback["exchange_trials"] = paired_exchange(greenhouse_data,dynamic,flux_sources,feedback)
 
     carbon = integrate_carbon(
         data.get("leaf_carbon_history"),

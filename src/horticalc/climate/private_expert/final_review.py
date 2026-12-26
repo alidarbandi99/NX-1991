@@ -76,6 +76,9 @@ def finalize(result, report):
     inputs,_ = prepare(reading,result.get("light_snapshot"))
     comparison = diagnose(inputs,report,replay(inputs,report))
     report["scenario_review"] = comparison
+    from .model_selection import select
+    selection = report["model_selection"] = select(inputs, report)
+    report["pdf_lines_fa"].extend(selection["lines_fa"])
     report["integrated_science_summary"]["priority"] = comparison["priority"]
     report["integrated_science_summary"]["decision_blocked"] = comparison["joint_blocked"]
     if comparison["scenarios"] or comparison["priority"]:

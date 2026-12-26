@@ -190,6 +190,9 @@ def _solve_energy147(data):
     ):
         return {"status":"invalid_energy_inputs"}
 
+    from functools import lru_cache
+
+    @lru_cache(maxsize=96)
     def evaluate(t):
         adjusted = temperature_parameters(data,t)
 

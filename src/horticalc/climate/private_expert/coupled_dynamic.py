@@ -72,7 +72,7 @@ def bisect(fn,lo,hi,tol=1e-7):
 
     raise ArithmeticError("root not converged")
 
-def biochemistry(ci,t,ppfd,p):
+def _kinetics(t,ppfd,p):
     vc = arrhenius(
         p["vcmax25"],p["ha_vcmax"],t
     )
@@ -101,6 +101,11 @@ def biochemistry(ci,t,ppfd,p):
             "invalid electron transport"
         )
 
+    return vc,kc,ko,gamma,j,rd
+
+
+def biochemistry(ci,t,ppfd,p,kinetics=None):
+    vc,kc,ko,gamma,j,rd = kinetics or _kinetics(t,ppfd,p)
     from .photosynthesis_science import fvcb
     bio = fvcb(ci,p["oxygen"],vc,kc,ko,gamma,j,rd,p.get("tpu"))
     if bio is None:
@@ -124,9 +129,10 @@ def carbon(gs,t,f,p):
             raise ArithmeticError("invalid mesophyll conductance")
     ca = f["co2_ppm"]
 
+    kinetics = _kinetics(t,f["ppfd"],p)
     def residual(ci):
         a,_ = biochemistry(
-            ci,t,f["ppfd"],p
+            ci,t,f["ppfd"],p,kinetics
         )
         return a-gc*(ca-ci)
 
@@ -137,7 +143,7 @@ def carbon(gs,t,f,p):
     )
 
     a,limit = biochemistry(
-        ci,t,f["ppfd"],p
+        ci,t,f["ppfd"],p,kinetics
     )
 
     return a,ci + (a/gm if gm else 0),limit

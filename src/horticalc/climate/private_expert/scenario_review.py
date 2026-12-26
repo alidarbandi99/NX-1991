@@ -179,7 +179,7 @@ def explain(out,selected=(),limit=2):
             lines.append(f"{r['label']}؛ {r['chain']}. تغییر جذب خالص {v[A]:+.2f} µmol/m²/s، تعرق {1000*v[E]:+.3f} mmol/m²/s و دمای برگ {v[T]:+.2f} °C.")
         if out.get("interaction") and (not selected or {"cool","shade"}<=set(selected)):
             lines.append(f"اثر هم‌زمان سایه و سرمایش بر جذب، نسبت به جمع دو اثر جداگانه {out['interaction'][A]:+.3f} µmol/m²/s است.")
-        if not selected and rows[0]["id"]!="hold":
+        if not selected and not out["joint_blocked"] and rows[0]["id"]!="hold":
             lines.append("در این شبیه‌سازی، اولویت بررسی با "+rows[0]["label"]+" است.")
         if out["joint_blocked"]:
             lines.append("برای انتخاب اقدام، ابتدا تعارض یا عدم قطعیت شواهد را بررسی کنید.")

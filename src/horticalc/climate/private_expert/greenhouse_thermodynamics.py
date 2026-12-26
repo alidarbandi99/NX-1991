@@ -855,3 +855,27 @@ def plant_air_projection(data, dynamic, thermal, sources):
         assumptions="fixed external forcing, optical inputs, soil potential and equipment; representative plant",
         duration_s=horizon,net_co2_mol=net,transpiration_kg=water,
         change_from_fixed_flux={k:air[k]-thermal["final"][k] for k in fields})
+
+
+def paired_exchange(data, dynamic, sources, baseline):
+    """Same initial state and horizon. Change ventilation alone, resolve both partners."""
+    if not baseline.get("forecast_valid") or len(sources) != 2:
+        return []
+    flow = data["greenhouse_air_exchange_m3_s"]
+    if not flow:
+        return []
+    rows = []
+    for factor in (.9, 1.1):
+        case = dict(data, greenhouse_air_exchange_m3_s=flow*factor)
+        fixed = solve(case)
+        trial = plant_air_projection(case, dynamic, fixed, sources)
+        item = dict(relative_flow=factor, status=trial["status"], duration_s=baseline["duration_s"])
+        if trial.get("forecast_valid"):
+            item["delta"] = {k:trial["final"][k]-baseline["final"][k] for k in baseline["final"]}
+            for k in ("net_co2_mol","transpiration_kg"):
+                item["delta"][k] = trial[k]-baseline[k]
+            for k in ("leaf_temp_c","leaf_psi_mpa","assimilation_umol_m2_s"):
+                item["delta"][k] = trial["trajectory"][-1][k]-baseline["trajectory"][-1][k]
+            item["fixed_flux_bias"] = trial["change_from_fixed_flux"]
+        rows.append(item)
+    return rows
