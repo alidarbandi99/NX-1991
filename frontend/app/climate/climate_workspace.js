@@ -658,7 +658,7 @@ export function mountClimateWorkspace({ api, i18n, onNavigate, onBack, publicInf
   engineeringTools = mountClimateEngineering({ api, i18n, exportReport, getReading });
   cloud = mountClimateCloud({api,i18n,getContext:crop=>solar?.context(crop)??{},getDay:()=>dayReport,getBank:()=>referenceBank,
     getLocalReport:()=>[session.report,overviewLatest,savedDashboardReport].find(item=>readingScope(item?.reading)===scopeKey(activeOverviewScope())),
-    openReadings:()=>openOverviewDetail("readings")});
+    onBack,openReadings:()=>openOverviewDetail("readings")});
   const sensorTool = mountClimateSensors({ api, i18n, exportReport });
   session.subscribe(reading => {
     cloud.invalidate();
