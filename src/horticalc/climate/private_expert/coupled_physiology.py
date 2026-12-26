@@ -526,11 +526,13 @@ def _cl141_previous_analyze(data):
     request = execution_request(data)
     flux_sources = {}
     greenhouse_cache = {}
+    flux_reconciliation = {}
     def greenhouse(upstream):
         if not greenhouse_cache:
             canopy = upstream.get("canopy") or {}
             dynamic = upstream.get("dynamic") or {}
-            greenhouse_data = canopy_physiology.greenhouse_inputs(data,canopy)
+            greenhouse_data = dict(data)
+            canopy_data = canopy_physiology.greenhouse_inputs(data,canopy)
             count = data.get("represented_plants")
             if count and data.get("cultivation_environment")=="greenhouse" and dynamic.get("status")=="converged":
                 summary = dynamic["summary"]
@@ -542,6 +544,13 @@ def _cl141_previous_analyze(data):
                         if greenhouse_data.get(key) is None:
                             greenhouse_data[key] = value
                             flux_sources[key] = "dynamic_mean_per_plant_times_count"
+                            if canopy_data.get(key) is not None:
+                                flux_reconciliation[key] = {"dynamic_history_mean":value,
+                                    "canopy_snapshot":canopy_data[key],"time_basis_equal":False,
+                                    "combined_by_averaging":False}
+            for key in ("crop_net_co2_uptake_mol_s","crop_transpiration_kg_h","canopy_flux_layers"):
+                if greenhouse_data.get(key) is None and canopy_data.get(key) is not None:
+                    greenhouse_data[key] = canopy_data[key]
             greenhouse_cache.update(greenhouse_data)
         return greenhouse_cache
     def feedback_run(upstream):
@@ -595,6 +604,7 @@ def _cl141_previous_analyze(data):
         "preexecution":{**request,"trace":execution},
         "coupled_energy":energy,
         "dynamic_flux_sources":flux_sources,
+        "flux_reconciliation":flux_reconciliation,
         "plant_air_projection":feedback,
         "greenhouse_mass_balance":mass,
         "greenhouse_thermodynamics":thermal,

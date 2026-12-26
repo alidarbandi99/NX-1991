@@ -825,7 +825,9 @@ def plant_air_projection(data, dynamic, thermal, sources):
         forcing=dict(data["coupled_dynamic_history"][-1],duration_s=dt,start_time_s=last["time_s"],
                      pressure_kpa=data["air_pressure_kpa"])
         guess=dict(air)
-        for iteration in range(1,13):
+        previous_norm=None
+        damping=1.
+        for iteration in range(1,25):
             mid={k:(air[k]+guess[k])/2 for k in fields}
             plant=_solve_dynamic(dict(data,coupled_dynamic_parameters=p,
                 _continued_state=last,coupled_dynamic_history=[{**forcing,**mid}]))
@@ -841,7 +843,13 @@ def plant_air_projection(data, dynamic, thermal, sources):
             residual={k:abs(end[k]-guess[k]) for k in fields}
             if all(residual[k]<=tol for k,tol in zip(fields,(1e-4,1e-3,.01))):
                 break
-            guess={k:end[k] for k in fields}
+            norm=max(residual[k]/tol for k,tol in zip(fields,(1e-4,1e-3,.01)))
+            if previous_norm is not None and norm >= previous_norm:
+                damping=max(.125,damping/2)
+            elif previous_norm is not None and norm < previous_norm*.5:
+                damping=min(1.,damping*1.25)
+            guess={k:guess[k]+damping*(end[k]-guess[k]) for k in fields}
+            previous_norm=norm
         else:
             return dict(base,status="feedback_not_converged",step=index,residual=residual)
         air={k:end[k] for k in fields}
@@ -849,7 +857,7 @@ def plant_air_projection(data, dynamic, thermal, sources):
         net+=summary["net_co2_mol_plant"]*count
         water+=summary["transpiration_g_plant"]*count/1000
         history.append(dict(elapsed_s=(index+1)*dt,air=air,iterations=iteration,
-            residual=residual,flux=flux,leaf_temp_c=last["leaf_temp_c"],
+            residual=residual,damping=damping,flux=flux,leaf_temp_c=last["leaf_temp_c"],
             assimilation_umol_m2_s=last["assimilation_umol_m2_s"],leaf_psi_mpa=last["hydraulic"]["potentials"][2]))
     return dict(base,status="converged",forecast_valid=True,trajectory=history,final=air,
         assumptions="fixed external forcing, optical inputs, soil potential and equipment; representative plant",
@@ -879,3 +887,4 @@ def paired_exchange(data, dynamic, sources, baseline):
             item["fixed_flux_bias"] = trial["change_from_fixed_flux"]
         rows.append(item)
     return rows
+

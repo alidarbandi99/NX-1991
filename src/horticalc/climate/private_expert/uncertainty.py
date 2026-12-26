@@ -263,7 +263,8 @@ def coupled_ensemble(data, report):
     from .cross_model_reasoning import BASE,DYNAMIC,get,numeric
     from .coupled_dynamic import _solve_dynamic
     from .coupled_energy import solve_energy
-    from .canopy_physiology import solve_canopy
+    from .canopy_physiology import solve_canopy, greenhouse_inputs
+    from .greenhouse_thermodynamics import solve as solve_thermal, plant_air_projection
     cfg=data.get("coupled_uncertainty_inputs")
     if not isinstance(cfg,dict):
         return {"status":"not_declared"}
@@ -279,7 +280,8 @@ def coupled_ensemble(data, report):
     allowed_snapshot={"air_temp_c","rh_percent","co2_ppm","ppfd_umol_m2_s","air_pressure_kpa",
                       "root_water_potential_mpa","absorbed_shortwave_w_m2","incident_longwave_w_m2",
                       "boundary_conductance_water_mol_m2_s","hydraulic_conductance_mmol_m2_s_mpa",
-                      "direct_ppfd_horizontal","diffuse_ppfd_horizontal","leaf_area_index"}
+                      "direct_ppfd_horizontal","diffuse_ppfd_horizontal","leaf_area_index","outside_temp_c","outside_rh_percent",
+                      "outside_co2_ppm","greenhouse_air_exchange_m3_s","net_absorbed_solar_w","heating_delivered_w"}
     specs=[]; seen=set()
     for axis in axes:
         if not isinstance(axis,dict):
@@ -311,6 +313,9 @@ def coupled_ensemble(data, report):
     dynamic_base=get(report,DYNAMIC) or {}
     energy_base=get(report,BASE+".coupled_energy.solution") or {}
     canopy_base=get(report,BASE+".canopy_physiology.solution") or {}
+    thermal_base=get(report,BASE+".greenhouse_thermodynamics.solution") or {}
+    feedback_base=get(report,BASE+".plant_air_projection") or {}
+    sources=get(report,BASE+".dynamic_flux_sources") or {}
     run_dynamic=dynamic_base.get("status")=="converged" and any(k in ("history","parameter") for k,*_ in specs)
     run_snapshot=any(k=="snapshot" for k,*_ in specs)
     if run_dynamic:
@@ -324,11 +329,25 @@ def coupled_ensemble(data, report):
                     **{k:v for k,v in (model.get("summary") or {}).items() if numeric(v)}}
         if kind=="energy":
             return {"leaf_temp_c":model.get("leaf_temp_c"),**(model.get("physiology") or {})}
+        if kind in ("thermal","feedback"):
+            return {**(model.get("final") or {}),**{k:model[k] for k in ("net_co2_mol","transpiration_kg") if key_present(model,k)}}
         return model.get("aggregate") or {}
-    baselines={"dynamic":dynamic_base,"energy":energy_base,"canopy":canopy_base}
+    def key_present(model,k):
+        return numeric(model.get(k))
+    baselines={"dynamic":dynamic_base,"energy":energy_base,"canopy":canopy_base,
+               "thermal":thermal_base,"feedback":feedback_base}
     enabled=[k for k,ok in (("dynamic",run_dynamic),("energy",run_snapshot and energy_base.get("status")=="converged"),
                               ("canopy",run_snapshot and canopy_base.get("status")=="converged")) if ok]
-    if not enabled:return {"status":"no_applicable_converged_baseline"}
+    if thermal_base.get("forecast_valid"):
+        enabled.append("thermal")
+    deferred=[]
+    if feedback_base.get("forecast_valid"):
+        horizon=data.get("prediction_seconds")
+        if numeric(horizon) and horizon*len(designs)<=3600 and len(sources)==2:
+            enabled.append("feedback")
+        else:
+            deferred.append({"model":"feedback","reason":"ensemble_forecast_budget"})
+    if not enabled:return {"status":"no_applicable_converged_baseline","deferred":deferred}
     samples={k:[extract(k,baselines[k])] for k in enabled}
     failures=[]; impacts={}
     for design in designs:
@@ -338,10 +357,27 @@ def coupled_ensemble(data, report):
             targets=([trial] if kind=="snapshot" else
                      [trial["coupled_dynamic_parameters"]] if kind=="parameter" else trial["coupled_dynamic_history"])
             for node in targets:node[key]+=offset
+        resolved={}
         for model in enabled:
             try:
-                result={"dynamic":_solve_dynamic,"energy":solve_energy,"canopy":solve_canopy}[model](trial)
+                if model in ("thermal","feedback"):
+                    dyn=resolved.get("dynamic",dynamic_base)
+                    canopy=resolved.get("canopy",canopy_base)
+                    climate=greenhouse_inputs(trial,{"solution":canopy})
+                    if sources:
+                        if dyn.get("status")!="converged":
+                            raise ArithmeticError("dynamic source failed")
+                        summary=dyn["summary"]
+                        count=trial["represented_plants"]
+                        for field,value in (("crop_net_co2_uptake_mol_s",summary["net_co2_mol_plant"]*count/summary["duration_s"]),
+                                            ("crop_transpiration_kg_h",summary["transpiration_g_plant"]*count*3.6/summary["duration_s"])):
+                            if field in sources:climate[field]=value
+                    result=solve_thermal(climate) if model=="thermal" else plant_air_projection(climate,dyn,resolved.get("thermal") or solve_thermal(climate),sources)
+                else:
+                    result={"dynamic":_solve_dynamic,"energy":solve_energy,"canopy":solve_canopy}[model](trial)
+                resolved[model]=result
             except (ArithmeticError,ValueError,TypeError,KeyError,OverflowError) as exc:
+                resolved[model]={"status":"failed"}
                 failures.append({"model":model,"design":design,"status":str(exc)});continue
             if result.get("status")!="converged":
                 failures.append({"model":model,"design":design,"status":result.get("status")});continue
@@ -356,7 +392,7 @@ def coupled_ensemble(data, report):
         ranges[model]={key:[min(x[key] for x in points),max(x[key] for x in points)]
                        for key in points[0] if all(numeric(x.get(key)) for x in points)}
     return {"status":"partial_ensemble" if failures else "sampled_ensemble","reference":cfg["reference"],
-            "groups":groups,"designs":designs,"ranges":ranges,"sensitivities":impacts,"failures":failures,
+            "groups":groups,"designs":designs,"ranges":ranges,"sensitivities":impacts,"failures":failures,"deferred":deferred,
             "successful_samples":{k:len(v)-1 for k,v in samples.items()},
-            "time_bases":{"dynamic":"historical_trajectory","energy":"snapshot","canopy":"snapshot_ground_area"},
+            "time_bases":{"dynamic":"historical_trajectory","energy":"snapshot","canopy":"snapshot_ground_area","thermal":"forecast","feedback":"coupled_forecast"},
             "guaranteed_bounds":False,"probability_model":False,"automatic_control":False}
