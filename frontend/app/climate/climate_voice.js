@@ -1,99 +1,125 @@
-// Climate-owned voice controls. User initiates dictation and playback; never auto-send.
-export function mountClimateVoice({question, status, locale, onBusy}) {
+// Single-turn recognition and duplex-by-turn conversation share one audio owner.
+export function mountClimateVoice({question,status,locale,submit,resize}){
+  const native=globalThis.Capacitor?.Plugins?.ClimateSpeech;
   const Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
   const synth=globalThis.speechSynthesis;
-  let recognition=null, generation=0, utterance=null, draft=null, queue=[];
-  const fa=()=>locale()==='fa';
-  const lang=()=>({fa:'fa-IR',en:'en-US',de:'de-DE',nl:'nl-NL',es:'es-ES',zh:'zh-CN'}[locale()]||'fa-IR');
-  const say=(persian,english)=>{status.textContent=fa()?persian:english;};
-  const mic=document.createElement('button');mic.type='button';mic.className='btn btn--outline';
-  const stop=document.createElement('button');stop.type='button';stop.className='btn btn--outline';
-  function localize(){mic.textContent=fa()?'گفتار':'Dictate';stop.textContent=fa()?'قطع صدا':'Stop voice';mic.setAttribute('aria-label',mic.textContent);stop.setAttribute('aria-label',stop.textContent);}
-  function renderDictation(includeInterim){
-    if(!draft||question.value!==draft.rendered)return;
-    const spoken=[draft.final,includeInterim?draft.interim:""].filter(Boolean).join(" ").trim();
-    const left=draft.before, right=draft.after;
-    const gapBefore=spoken&&left&&!/\s$/.test(left)?" ":"";
-    const gapAfter=spoken&&right&&!/^\s/.test(right)?" ":"";
-    const result=spoken?left+gapBefore+spoken+gapAfter+right:left+draft.selected+right;
-    // Do not lose manually typed text to the input length limit.
-    if(question.maxLength>=0&&result.length>question.maxLength)return;
-    question.value=draft.rendered=result;
-    const cursor=left.length+gapBefore.length+spoken.length;
-    try{question.setSelectionRange(cursor,cursor);}catch{}
+  const lang=()=>({fa:"fa-IR",en:"en-US",de:"de-DE",nl:"nl-NL",es:"es-ES",zh:"zh-CN"}[locale()]||"fa-IR");
+  const words=(fa,en)=>locale()==="fa"?fa:en;
+  const say=(fa,en)=>{status.textContent=words(fa,en);};
+  const button=()=>{const b=document.createElement("button");b.type="button";return b;};
+  const mic=button(),talk=button(),stop=button();
+  let epoch=0,recognizer=null,utterance=null,live=false,listening=false,speaking=false,timer;
+  function localize(){
+    mic.textContent=words("گفتار","Dictate");stop.textContent=words("قطع صدا","Stop audio");
+    mic.setAttribute("aria-label",mic.textContent);stop.setAttribute("aria-label",stop.textContent);
+    talk.textContent=live?words("پایان","End"):words("صوتی","Voice");
+    talk.title=live?words("پایان مکالمه","End voice chat"):words("مکالمه صوتی","Voice conversation");
+    talk.setAttribute("aria-label",talk.title);talk.setAttribute("aria-pressed",String(live));
+    mic.setAttribute("aria-pressed",String(listening));stop.hidden=!(listening||speaking);
   }
-  function finishDraft(){renderDictation(false);}
   function cancel(){
-    generation++;
-    finishDraft();draft=null;
-    if(recognition){const r=recognition;recognition=null;try{r.abort();}catch{}}
-    queue=[];
+    ++epoch;clearTimeout(timer);
+    if(recognizer){try{recognizer.abort();}catch{}recognizer=null;}
     if(utterance){utterance=null;synth?.cancel();}
-    onBusy?.(false);mic.setAttribute('aria-pressed','false');
+    if(native&&speaking)native.stop().catch(()=>{});
+    if(live||listening||speaking)status.textContent="";
+    live=listening=speaking=false;localize();
   }
-  // Manual edits take precedence over intermediate recognition hypotheses.
-  question.addEventListener("input",()=>{if(recognition&&draft&&question.value!==draft.rendered)cancel();});
-  mic.onclick=()=>{
-    if(question.readOnly)return;
-    if(recognition){cancel();return;}
-    if(!Recognition){say('تشخیص گفتار در این محیط در دسترس نیست؛ از میکروفون صفحه‌کلید استفاده کنید.','Speech recognition unavailable; use keyboard dictation.');return;}
-    cancel();const token=generation;
-    const at=question.selectionStart??question.value.length,end=question.selectionEnd??at;
-    draft={before:question.value.slice(0,at),selected:question.value.slice(at,end),after:question.value.slice(end),rendered:question.value,final:"",interim:""};
-    const r=recognition=new Recognition();r.lang=lang();r.interimResults=true;r.continuous=true;r.maxAlternatives=1;
-    r.onresult=e=>{
-      if(token!==generation||!draft)return;
-      if(question.value!==draft.rendered){cancel();return;}
-      const final=[],interim=[];
-      for(let i=0;i<e.results.length;i++){
-        const value=e.results[i][0]?.transcript?.trim();
-        if(value)(e.results[i].isFinal?final:interim).push(value);
-      }
-      draft.final=final.join(" ");draft.interim=interim.join(" ");
-      renderDictation(true);
+  function fail(){
+    cancel();say("دسترسی میکروفون و زبان گفتار دستگاه را بررسی کن.","Check the microphone and the system speech language.");
+  }
+  function listen(){
+    if(document.hidden||question.readOnly){cancel();return;}
+    const token=++epoch;
+    const initial=question.value,start=question.selectionStart??initial.length,end=question.selectionEnd??start;
+    let confirmed="",rendered=initial;
+    const show=text=>{
+      if(token!==epoch||question.value!==rendered||!text)return;
+      const before=initial.slice(0,start),after=initial.slice(end);
+      const left=before+(before&&!/\s$/u.test(before)?" ":"")+text;
+      const result=left+(after&&!/^\s/u.test(after)?" ":"")+after;
+      if(result.length>question.maxLength){cancel();say("متن طولانی است.","Message too long.");return;}
+      question.value=rendered=result;question.setSelectionRange(left.length,left.length);resize();
     };
-    r.onerror=e=>{
-      if(token!==generation)return;
-      cancel();
-      if(e.error!=="aborted")say('تشخیص گفتار متوقف شد. متن ثبت‌شده باقی مانده است.','Dictation stopped. Confirmed text was retained.');
+    const done=text=>{
+      if(token!==epoch)return;
+      listening=false;recognizer=null;localize();
+      if(!text?.trim()){cancel();say("صدایی دریافت نشد.","No speech detected.");return;}
+      show(text.trim());
+      if(token!==epoch)return;
+      if(live&&question.value===rendered&&rendered!==initial&&!document.hidden)submit();
+      else{cancel();say("متن آمادهٔ ارسال است.","Ready to send.");}
     };
-    r.onend=()=>{if(token===generation){finishDraft();draft=null;recognition=null;mic.setAttribute('aria-pressed','false');onBusy?.(false);say('متن را بررسی و سپس ارسال کنید.','Review the text before sending.');}};
-    try{r.start();mic.setAttribute('aria-pressed','true');onBusy?.(true);say('در حال شنیدن… برای پایان گفتار دکمه قطع صدا را بزنید.','Listening… use Stop voice to finish.');}
-    catch{cancel();say('شروع گفتار ممکن نیست.','Unable to start dictation.');}
-  };
-  stop.onclick=cancel;
-  function segments(text){
-    const value=String(text??"").trim();
-    // Segment TTS at sentence/paragraph boundaries without changing numbers.
-    const parts=value.match(/[^\n؟?!]+[؟?!]*|[؟?!]+/gu)||[];
-    return parts.flatMap(part=>{
-      const words=part.trim().split(/\s+/u),chunks=[];let current="";
-      for(const word of words){
-        if(!word)continue;
-        if(current&&current.length+word.length>420){chunks.push(current);current="";}
-        current+=(current?" ":"")+word;
-      }
-      if(current)chunks.push(current);
-      return chunks;
-    });
+    listening=true;localize();say("گوش می‌دهم…","Listening…");
+    if(native){
+      native.listen({lang:lang()}).then(r=>done(r.text)).catch(()=>{if(token===epoch)fail();});
+      return;
+    }
+    if(!Recognition){fail();return;}
+    try{
+      const r=recognizer=new Recognition();
+      r.lang=lang();r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+      r.onresult=e=>{
+        if(token!==epoch)return;
+        const final=[],partial=[];
+        for(const row of Array.from(e.results)){
+          (row.isFinal?final:partial).push(row[0].transcript);
+        }
+        confirmed=final.join(" ").trim();show([...final,...partial].join(" ").trim());
+      };
+      r.onend=()=>done(confirmed);
+      r.onerror=()=>{if(token===epoch)fail();};
+      r.start();
+    }catch{fail();}
   }
   function speak(text){
-    cancel();
-    if(!synth||!globalThis.SpeechSynthesisUtterance){say('پخش گفتار در این محیط در دسترس نیست.','Speech playback unavailable.');return;}
-    const voices=synth.getVoices();
-    const voice=voices.find(v=>v.lang.toLowerCase()===lang().toLowerCase()&&v.localService)||
-      voices.find(v=>v.lang.toLowerCase()===lang().toLowerCase())||
-      voices.find(v=>v.lang.toLowerCase().startsWith(locale().toLowerCase()));
-    queue=segments(text);const token=generation;
+    const token=++epoch;
+    speaking=true;localize();say("در حال خواندن پاسخ…","Speaking…");
+    if(locale()==="fa")text=text.replace(/VPD/gi,"وی پی دی").replace(/°C/g,"درجه سانتیگراد").replace(/٪/g," درصد ");
+    const queue=[];
+    for(const word of text.split(/\s+/u)){
+      if(!queue.length||queue[queue.length-1].length+word.length>340)queue.push(word);
+      else queue[queue.length-1]+=" "+word;
+    }
+    function failed(){
+      if(token!==epoch)return;
+      cancel();say("پخش ممکن نشد. صدای زبان انتخابی را در دستگاه بررسی کن.","Check the system speech voice.");
+    }
     function next(){
-      if(token!==generation||!queue.length){utterance=null;return;}
-      const u=utterance=new SpeechSynthesisUtterance(queue.shift());u.lang=lang();if(voice)u.voice=voice;u.rate=0.95;
-      u.onend=()=>{if(utterance===u)next();};
-      u.onerror=()=>{if(utterance===u){utterance=null;queue=[];say('پخش گفتار ناموفق بود؛ صدای دستگاه را بررسی کنید.','Speech playback failed; check the device voice.');}};
-      synth.speak(u);
+      if(token!==epoch)return;
+      utterance=null;
+      if(!queue.length){
+        speaking=false;localize();status.textContent="";
+        if(live)timer=setTimeout(()=>{if(token===epoch)listen();},400);
+        return;
+      }
+      const chunk=queue.shift();
+      if(native){native.speak({text:chunk,lang:lang()}).then(next).catch(failed);return;}
+      if(!synth||!globalThis.SpeechSynthesisUtterance){failed();return;}
+      const u=utterance=new SpeechSynthesisUtterance(chunk);u.lang=lang();u.rate=.95;
+      const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===locale());
+      if(voices.length)u.voice=voices.find(v=>v.localService)||voices[0];
+      u.onend=next;u.onerror=failed;
+      try{synth.speak(u);}catch{failed();}
     }
     next();
   }
-  function playback(text){const b=document.createElement('button');b.type='button';b.className='btn btn--outline';b.textContent=fa()?'خواندن پاسخ':'Read answer';b.onclick=()=>speak(text);return b;}
-  localize();return {mic,stop,cancel,finishDraft,localize,playback};
+  talk.onclick=()=>{
+    if(live){cancel();return;}
+    if(question.value.trim()){say("اول پیش‌نویس را بفرست یا پاک کن.","Send or clear the draft first.");return;}
+    cancel();live=true;listen();
+  };
+  mic.onclick=()=>{const active=listening;cancel();if(!active)listen();};
+  stop.onclick=cancel;
+  question.addEventListener("input",cancel);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&!(native&&listening))cancel();});
+  window.addEventListener("pagehide",cancel);
+  function playback(text){
+    const b=button();b.textContent=words("خواندن پاسخ","Read answer");
+    b.onclick=()=>{cancel();speak(text);};return b;
+  }
+  localize();
+  return {mic,talk,stop,cancel,localize,playback,
+    prepare(){if(listening||speaking)cancel();},
+    reply(text){if(live&&!document.hidden)speak(text);else if(live)cancel();}};
 }

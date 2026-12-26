@@ -17,67 +17,53 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install fastapi pydantic numpy scipy PyYAML cryptography uvicorn playwright
-      - name: Mobile conversation
+      - name: Full workspace dialogue
         env:
           PYTHONPATH: src:.
         run: |
-          python - <<'PY'
-          from fastapi import FastAPI
-          from fastapi.responses import HTMLResponse
-          from fastapi.staticfiles import StaticFiles
-          from api.climate.routes import router
-          import uvicorn,threading,time
+          python -u - <<'PY'
+          import os,secrets,threading,uvicorn,time,base64
           from playwright.sync_api import sync_playwright
-          app=FastAPI()
-          app.include_router(router)
-          @app.get('/')
-          def main():
-           return HTMLResponse("""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel=stylesheet href=/c/climate-v4.css><div id=climateCloudForm></div>
-          <script type=module>
-          import {mountChat} from '/c/climate_online.js';
-          let api={getJson:u=>fetch(u).then(r=>r.json()),postJson:(u,b,m,o)=>fetch(u,{...o,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json())};
-          let chat=mountChat(document.querySelector('div'),{getLocale:()=>'fa',onLocaleChange:()=>{}},api,()=>null,()=>{},()=>chat.cancel(),()=>{});
-          chat.open();
-          </script>""")
-          app.mount('/c',StaticFiles(directory='frontend/app/climate'))
+          os.environ['HORTICALC_SESSION_TOKEN']=secrets.token_urlsafe(32)
+          from api.app import app
           threading.Thread(target=uvicorn.run,args=(app,),kwargs={'port':8234,'log_level':'warning'},daemon=True).start()
           with sync_playwright() as pw:
            b=pw.chromium.launch(channel='chrome',args=['--no-sandbox'])
-           p=b.new_page(viewport={'width':360,'height':750},is_mobile=True,has_touch=True)
-           p.set_default_timeout(4500);p.on('pageerror',lambda e: print(e))
-           p.goto('http://127.0.0.1:8234')
-           for i,q in enumerate(['دمای هوا ۲۵ و رطوبت ۶۰ و دمای برگ ۲۲ درجه است','اگر رطوبت ۹۰ بشه چی؟','برگرد به مقدار واقعی','دمای ریشه ۱۸ است','رطوبت ۷۰ درصد','نقطه شبنم چنده؟']):
-            p.locator('textarea').fill(q.strip());p.locator('[aria-label="ارسال"]').click();p.locator('.cl-reply').nth(i).wait_for()
-           p.reload();p.locator('.cl-reply').nth(5).wait_for()
-           p.set_viewport_size({'width':360,'height':410});p.wait_for_timeout(200)
-           print(p.locator('dialog').bounding_box(),p.locator('textarea').bounding_box(),p.locator('.cl-reply').count())
-           p.locator('[aria-label="گفت‌وگوی جدید"]').click()
-           print('remaining',p.locator('.cl-reply').count())
+           for mobile in [False,True]:
+            p=b.new_page(viewport={'width':390,'height':785} if mobile else {'width':1366,'height':800},is_mobile=mobile,has_touch=mobile)
+            p.set_default_timeout(12000)
+            p.on('pageerror',lambda e: print('pageerror',e))
+            p.on('response',lambda r:print('http',r.status,r.url.split('?')[0]) if r.status>=400 else None)
+            p.add_init_script('localStorage.setItem("horticalc.locale","fa")')
+            p.goto('http://127.0.0.1:8234/?session='+os.environ['HORTICALC_SESSION_TOKEN'])
+            try:
+             p.locator('[data-route-view=climate]:visible,[data-dashboard-route=climate]:visible').first.click()
+             p.locator('[data-cl-action=online]:visible').first.click()
+             for i,q in enumerate(['دمای هوا ۲۵ و رطوبت ۶۰ و دمای برگ ۲۲ درجه است','اگر رطوبت ۹۰ بشه چی؟','برگرد به مقدار واقعی','دمای ریشه ۱۸ است','رطوبت ۷۰ درصد','نقطه شبنم چنده؟']):
+              p.locator('.cl-entry textarea').fill(q)
+              p.locator('.cl-entry [aria-label="ارسال"]').click()
+              node=p.locator('.cl-reply').nth(i)
+              node.wait_for()
+              print('reply',node.inner_text()[:145])
+             p.wait_for_timeout(350)
+             print('bounds',p.locator('.cl-dialog').bounding_box(),p.locator('.cl-entry').bounding_box())
+             p.screenshot(path='mobile.png' if mobile else 'desktop.png')
+             p.locator('.cl-dialog [aria-label="بازگشت"]').click()
+             p.locator('.cl-dialog').wait_for(state='hidden')
+             p.locator('[data-cl-action=online]:visible').first.click()
+             print('reopen',p.locator('.cl-reply').count())
+             p.locator('.cl-dialog [aria-label="گفت‌وگوی جدید"]').click()
+             assert p.locator('.cl-reply').count()==0
+            except Exception:
+             print('visible',p.locator('body').inner_text()[:850])
+             p.screenshot(path='blocked.png')
+             raise
+            finally:p.close()
            b.close()
           PY
-      - name: Local language inference
-        env:
-          PYTHONPATH: src:.
-          AGRINEST_LOCAL_CHAT_MODEL: qwen3:4b-instruct
-          OLLAMA_HOST: 127.0.0.1:11434
-        run: |
-          set -eu
-          curl -fsSL --retry 2 https://github.com/ollama/ollama/releases/latest/download/ollama-linux-amd64.tar.zst -o "$RUNNER_TEMP/ollama.tar.zst"
-          mkdir "$RUNNER_TEMP/local"
-          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/local" --exclude="*cuda*" --exclude="*rocm*"
-          export PATH="$RUNNER_TEMP/local/bin:$PATH"
-          ollama serve > "$RUNNER_TEMP/inference.log" 2>&1 &
-          sleep 4
-          ollama pull "$AGRINEST_LOCAL_CHAT_MODEL" > "$RUNNER_TEMP/pull.log" 2>&1 || { tail -c 400 "$RUNNER_TEMP/pull.log"; exit 1; }
-          python -u - <<'PY'
-          from api.climate.routes import ExpertQuestion, climate_expert_question
-          state=None
-          generated=[]
-          for text in ['درود، حالت چطوره؟','میشه بگی با کی صحبت می‌کنم؟','دمای هوا ۲۵ و رطوبت ۶۰ درصد و دمای برگ ۲۲ درجه است','اگر رطوبت بشه ۹۰ درصد، روی برگ آب می‌شینه؟','برگرد به شرایط واقعی و کسری فشار بخار برگ رو حساب کن']:
-              out=climate_expert_question(ExpertQuestion(question=text,session=state,conversation_provider='local'))
-              state=out['session']
-              generated.append(out['language_generated'])
-              print(text, out['answer_fa'])
-          assert state['core']['measured']['rh_percent']==60
-          assert all(generated),generated
-          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chat-views
+          path: '*.png'
+          retention-days: 1

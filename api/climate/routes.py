@@ -53,6 +53,7 @@ class ExpertQuestion(BaseModel):
     previous_topic: str | None = None
     conversation_provider: str | None = None
     share_conversation: bool = False
+    inference_results: list[dict[str, Any]] = Field(default_factory=list, max_length=2)
     locale: str = Field(default="fa", pattern="^(fa|en|de|es|nl|zh)$")
 
 
@@ -75,14 +76,27 @@ def climate_expert_question(payload: ExpertQuestion) -> dict:
             report = climate_manual(payload.reading)["scientific_report"]
         from horticalc.climate.private_expert.conversation_intelligence import normalize_question
         provider = payload.conversation_provider
-        if provider and provider != "local" and not payload.share_conversation:
+        if provider and provider not in ("local","device") and not payload.share_conversation:
             raise HTTPException(403, detail="Conversation sharing requires consent")
+        class PendingInference(Exception):
+            pass
+
+        results = iter(payload.inference_results)
         def infer(instructions, data):
+            if provider == "device":
+                value = next(results, None)
+                if value is None:
+                    raise PendingInference({"instructions": instructions, "data": data})
+                return value
             return complete(provider, instructions, data)
-        enabled = provider in available()
+
+        enabled = provider == "device" or provider in available()
         if payload.locale == "fa" or enabled:
-            outcome = turn(payload.question, report, payload.session, payload.reading,
-                           infer if enabled else None, payload.locale)
+            try:
+                outcome = turn(payload.question, report, payload.session, payload.reading,
+                               infer if enabled else None, payload.locale)
+            except PendingInference as request:
+                return {"inference_request": request.args[0]}
         else:
             outcome = respond(normalize_question(payload.question, payload.locale), report, payload.session)
         response = outcome["response"]

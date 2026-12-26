@@ -94,7 +94,7 @@ def frame(raw, memory, base):
     actual=bool(re.search(r'واقعی|اندازه گرفتم|ثبت کن|اصلاح|اشتباه|در حقیقت|برگرد|فرض نیست',text))
     conditional=r'(?<!\w)(?:اگر|فرض کن|فرض کنیم|فرضی|چنانچه|در صورتی که|سناریو|اگه)(?!\w)'
     branch=memory.get('scenario',{})
-    continuation=bool(branch and not actual and re.search(r'همان فرض|همون فرض|اون حالت|آن حالت|همین حالت|در ادامه|سناریوی قبلی|علاوه بر|همزمان|هم زمان',text))
+    continuation=bool(branch and not actual and re.search(r'همان فرض|همون فرض|اون حالت|همان حالت|آن حالت|همین حالت|در ادامه|سناریوی قبلی|علاوه بر|همزمان|هم زمان',text))
     observed,scenario={},dict(branch) if continuation else {}
     errors=[]
     last=memory.get('focus')
