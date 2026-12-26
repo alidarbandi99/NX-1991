@@ -59,6 +59,14 @@ def repair(m):
 
 def canonical(raw):
     t=normalize(raw)
+    # Keep correction scope local to the mentioned variable; never apply the
+    # rejected number when a self-repair follows it.
+    t=re.sub(r'(?<!\w)(?:نه\s+)?[-+]?\d+(?:\.\d+)?\s*(?:درجه|درصد|٪|%)?\s*'
+             r'(?:نیست|نبود|گفتم اشتباه (?:شد|بود)|نه بلکه)\s*[,،]?\s*'
+             r'(?:درستش |منظورم |بلکه )?(?=[-+]?\d)', 'اصلاح ',t)
+    t=re.sub(r'(?<!\w)(?:اشتباه گفتم|اصلاح می کنم|درستش|منظورم|اصلاح)\s*[,،]?\s*(?=[-+]?\d)', '',t)
+    t=re.sub(r'(?<!\w)(برگ|ریشه|هوا)(?=\s+(?:به |روی )?[-+]?\d+(?:\.\d+)?\s*(?:درجه|بشود|باشد|و |است|برسه|$))',
+             lambda m:m[0] if t[:m.start()].endswith(('دمای ','دما ','vpd ','محیط ','سطح ','رطوبت ')) else 'دمای '+m[0],t)
     for pattern, replacement in (
         (r'(?<=\d)/(?=\d)', '.'),
         (r'دمای? (?:محیط |ناحیه |اطراف |محل )?(?:ریشه|خاک|بستر)(?: ام|م)?','دمای ریشه'),
@@ -91,7 +99,7 @@ def frame(raw, memory, base):
                 symptoms.pop(name,None)
             else:
                 symptoms[name]=True
-    actual=bool(re.search(r'واقعی|اندازه گرفتم|ثبت کن|اصلاح|اشتباه|در حقیقت|برگرد|فرض نیست',text))
+    actual=bool(re.search(r'اشتباه|اصلاح|منظورم|نیست',normalize(raw)) or re.search(r'واقعی|اندازه گرفتم|ثبت کن|اصلاح|اشتباه|در حقیقت|برگرد|فرض نیست',text))
     conditional=r'(?<!\w)(?:اگر|فرض کن|فرض کنیم|فرضی|چنانچه|در صورتی که|سناریو|اگه)(?!\w)'
     branch=memory.get('scenario',{})
     continuation=bool(branch and not actual and re.search(r'همان فرض|همون فرض|اون حالت|همان حالت|آن حالت|همین حالت|در ادامه|سناریوی قبلی|علاوه بر|همزمان|هم زمان',text))
@@ -103,7 +111,7 @@ def frame(raw, memory, base):
     for clause in re.split(r'(?='+conditional+r')|[؛؟!\n]|(?=ولی الان|اما الان|در واقع )',text):
         if not clause.strip():
             continue
-        if re.search(conditional,clause) or re.search(r'برسه|برود روی|ببرم|بشود چه|بشه چی',clause):
+        if re.search(conditional,clause) or re.search(r'برسه|برود روی|ببرم|بشود (?:چه|چی)|بشه چی',clause):
             hypothetical=True
         elif re.search(r'ولی الان|اما الان|در واقع ',clause):
             hypothetical=False
@@ -111,6 +119,18 @@ def frame(raw, memory, base):
         for _,_,key in spans:
             if key:
                 topics.append(DOMAIN[key])
+        if not spans and re.search(r'\d',clause):
+            if re.search(r'\d\s*(?:درصد|٪|%)',clause) and last not in (RH,'rootzone_vwc_percent','outside_rh_percent'):
+                last=RH
+            elif re.search(r'\d\s*ppm',clause):
+                last='co2_ppm'
+            elif re.search(r'\d\s*درجه',clause) and last not in (LEAF,ROOT,AIR,'outside_temp_c'):
+                candidates=[k for k in (LEAF,ROOT,AIR) if k in base]
+                if len(candidates)==1:
+                    last=candidates[0]
+                elif len(candidates)>1 and re.fullmatch(r'(?:اگر )?[-+]?\d+(?:\.\d+)? درجه.*',clause.strip()):
+                    errors.append('منظورت کدام دماست؟ '+'، '.join(FIELDS[k][3] for k in candidates))
+                    continue
         if not spans and last in FIELDS:
             bare=re.fullmatch(r'\s*(?:(?:حالا|نه|منظورم|اشتباه گفتم|اصلاح|اگر|پس|اون رو|اونو|بکنش|به|روی|شد|همون|،)\s*)*([-+]?\d+(?:\.\d+)?(?:\s*(?:درجه|درصد|٪|%|ppm|واحد درصد))?(?:\s*(?:کمتر|بیشتر|بالاتر|پایین تر|کم|زیاد))?)(?:\s*(?:بشود|است|چی|کن|بود|باشه|درسته|چی میشه))*\s*',clause)
             if bare:
@@ -128,6 +148,8 @@ def frame(raw, memory, base):
             topics.append(DOMAIN[key])
     if not observed and not scenario and not actual and branch and re.search(r'اون وقت|چرا|همون سناریو|در این حالت|چه اثری|پس چی',text) and not fresh:
         scenario=dict(branch)
+    if not observed and not scenario and not errors and re.search(r'اشتباه|اصلاح',normalize(raw)) and re.search(r'\d',text):
+        errors.append('مقدار اصلاح‌شده را همراه با نام کمیت و واحد بگو.')
     if not topics and re.search(r'قبلی|چرا|دوباره|همون|بیشتر|ادامه|اون|توضیح|چطور|حالا|نتیجه|پس چی',text):
         topics.extend(memory.get('topics',[]))
     return dict(text=text,crops=crops,topics=list(dict.fromkeys(topics)),observed=observed,

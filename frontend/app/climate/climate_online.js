@@ -38,7 +38,7 @@ export function mountChat(root,i18n,api,getReport,onAnalysis,onBack,openReadings
     providers.setAttribute("aria-label",words("حالت گفتگو","Conversation mode"));
     providers.replaceChildren(new Option(words("محاسبه","Calculator"),""));
     for(const name of options)providers.add(new Option(name==="local"?words("محلی","Local"):
-      ({device:words("روی دستگاه","On device"),personal:"Groq",github:"GitHub",gpt_oss:"Groq",nemotron:"OpenRouter"})[name],name));
+      ({device:words("روی دستگاه","On device"),personal:"Groq",gpt_oss:"Groq",nemotron:"OpenRouter"})[name],name));
     providers.value=provider;
   }
   function save(){
@@ -90,6 +90,7 @@ export function mountChat(root,i18n,api,getReport,onAnalysis,onBack,openReadings
   function sync(){
     if(!chat.open)return;
     if(scope()!==context){
+      token="";if(provider==="personal"){provider="";providers.value="";}
       cancel();context=scope();restore();render();onAnalysis(null);
     }
     if(signature!==null&&signature!==key()){

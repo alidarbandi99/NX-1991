@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from .dialog_evidence import focus_lines, pretty, valid_generation, quantities, DERIVED
 from .turn_language import frame, canonical, DOMAIN, TERMS, FIELDS, AIR, RH, ROOT, LEAF, SYMPTOMS
 from .scientific_dialogue import CONTEXT_CROPS
-from .coordinated_assessment import query, MODEL_DOMAINS
+from .coordinated_assessment import query
 from .model_selection import PROBLEM_MODELS, select_problem
 from .physiology_knowledge import build_knowledge
 from .evidence_dialogue import MODEL_LABELS, MODEL_EVIDENCE
@@ -192,10 +192,22 @@ def grounded(answer,evidence):
         return False
     return quantities(answer)<=quantities(evidence)
 
-def turn(question,report,session,reading=None,infer=None,locale='fa'):
+def turn(question,report,session,reading=None,infer=None,locale='fa',reading_report=None):
+    if reading:
+        # Keep conversational identity stable when a journal summary is refreshed.
+        # Don't run any scientific solver for a non-scientific turn.
+        report={'reading':reading.model_dump()}
     state=prepare_session(report,session)
     mem=load(session,state['report_identity'])
     source=numbers(reading.model_dump()) if reading else {}
+    if reading and reading.crop in PROFILES:
+        label=PROFILES[reading.crop]['name_fa']
+        crop=next((x for x in CONTEXT_CROPS if canonical(x)==canonical(label)),None)
+        if crop:
+            mem.setdefault('crop',crop)
+            if mem['crop']!=crop:
+                reading=None
+                source={}
     base={**source,**mem['measured']}
     f=frame(question,mem,base)
     t=f['text']
@@ -231,9 +243,10 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
         if mem.get('crop') and mem['crop']!=crop:
             mem=load(None,state['report_identity'])
             base=source={}
+            reading=None
             f=frame(question,mem,base)
         mem['crop']=crop
-    if plan.get('intent') in ('social','identity','help','clarification') and not (f['observed'] or f['scenario'] or f['fresh']):
+    if plan.get('intent') in ('social','identity','help','clarification') and not (set(f['topics'])-{'options'}) and not (f['observed'] or f['scenario'] or f['fresh']):
         reply=clean_text(plan.get('reply'))
         if reply and grounded(reply,''):
             return finish(reply,plan['intent'],generated=True)
@@ -242,8 +255,12 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
         if not re.search('توضیح|چرا|تحلیل|مقایسه',t):
             return finish(row['user' if re.search('پرسیدم|سوال|پرسش',t) else 'assistant'],'recall')
     topics=list(dict.fromkeys(f['topics']))
+    if not topics and f['scenario']:
+        topics=list(dict.fromkeys(DOMAIN[key] for key in f['scenario']))
     if f['actual'] and not topics:
         topics=mem['topics']
+    if f['crops'] and len(f['crops'])>1 and f['observed']:
+        return finish('هر اندازه‌گیری به کدام محصول مربوط است؟','clarification')
     if not topics and not f['observed'] and not f['scenario'] and not f['actual']:
         if infer and plan:
             result=infer(WRITER,dict(message=question,language=locale,context=context(mem,t),
@@ -255,7 +272,7 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
             return finish('محصول این گفت‌وگو '+mem['crop']+' است.','context')
         if not re.search('اقلیم|گلخانه|گیاه|کشت|محصول|تنش|بیماری|گزارش|فیزیولوژی',t):
             return finish('مدل زبانی فعال نیست. در این حالت فقط محاسبات و تحلیل اقلیم در دسترس است.','language_unavailable')
-        previous=respond(question,report,state)
+        previous=respond(question,reading_report() if reading_report else report,state)
         return finish(previous['response']['answer_fa'],previous['response'].get('intent','dialogue_control'))
     if not f['scenario']:
         if re.search(r'شب است|شب هست|الان شب|شرایط شب',t):
@@ -269,9 +286,9 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
     if f['scenario'] and AIR in measured and RH in measured:
         old=climate_reading(measured[AIR],measured[RH],measured.get(LEAF))
     try:
-        if reading and values==source:
+        if reading and values==source and mem.get('period',reading.period)==reading.period:
             p=climate_reading(values[AIR],values[RH],values.get(LEAF))
-            current=report
+            current=reading_report() if reading_report else report
         else:
             p,current=calculate(reading,values,mem,expanded)
     except ValueError:
@@ -326,7 +343,12 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
     if direct:
         return finish(' '.join(direct),'calculation',selection)
     if 'growth' in topics:
-        lines.extend(x for x in profile.get('knowledge',[]) if 'رقابت' in x or 'بار میوه' in x)
+        relevant=[x for x in profile.get('knowledge',[]) if 'رقابت' in x or 'بار میوه' in x and 'ریزش' not in x]
+        lines.extend(relevant)
+        if relevant and f['symptoms'].get('load') and (f['symptoms'].get('small') or f['symptoms'].get('slow')):
+            lines.extend(row['action'] for row in rules if row['topic'] in ('root','light'))
+            if not modeled:
+                lines.append('برای رتبه‌بندی علت‌ها، دادهٔ کافی از وضعیت آب ریشه و تأمین کربن ندارم.')
     if not p or set(topics)-{'temperature','humidity','condensation','vpd'} or re.search('چرا|تاثیر|اتفاق|اثر',t):
         for rule in rules:
             if rule['topic'] in topics or rule['topic']=='vpd' and physical or rule['topic']=='carbon' and 'growth' in topics:
@@ -335,7 +357,7 @@ def turn(question,report,session,reading=None,infer=None,locale='fa'):
                     lines.append(rule['limitation'])
                 if 'options' in topics:
                     lines.append(rule['action'])
-    if not lines or len(lines)==1 and values:
+    if not lines or len(lines)==1 and values and not f['observed']:
         previous=respond(question,current or report,state)
         lines.append(previous['response']['answer_fa'])
     return finish('\n'.join(dict.fromkeys(lines)),'scenario' if f['scenario'] else 'integrated',selection)

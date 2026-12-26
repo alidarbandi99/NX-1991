@@ -69,11 +69,11 @@ def climate_expert_question(payload: ExpertQuestion) -> dict:
     from horticalc.climate.private_expert.conversation_core import turn
     from .language import complete, available
     with request_input_errors():
-        if payload.reading is None:
-            from horticalc.climate.private_expert.physiology_knowledge import build_knowledge
-            report = {"conversation_only": True, "physiology_knowledge": build_knowledge({})}
-        else:
-            report = climate_manual(payload.reading)["scientific_report"]
+        from horticalc.climate.private_expert.physiology_knowledge import build_knowledge
+        report = {"conversation_only": True, "physiology_knowledge": build_knowledge({})}
+
+        def reading_report():
+            return climate_manual(payload.reading)["scientific_report"] if payload.reading else report
         from horticalc.climate.private_expert.conversation_intelligence import normalize_question
         provider = payload.conversation_provider
         if provider and provider not in ("local","device") and not payload.share_conversation:
@@ -90,14 +90,15 @@ def climate_expert_question(payload: ExpertQuestion) -> dict:
                 return value
             return complete(provider, instructions, data)
 
-        enabled = provider == "device" or provider in available()
+        enabled = provider == "device" or (provider and provider in available())
         if payload.locale == "fa" or enabled:
             try:
                 outcome = turn(payload.question, report, payload.session, payload.reading,
-                               infer if enabled else None, payload.locale)
+                               infer if enabled else None, payload.locale, reading_report)
             except PendingInference as request:
                 return {"inference_request": request.args[0]}
         else:
+            report = reading_report()
             outcome = respond(normalize_question(payload.question, payload.locale), report, payload.session)
         response = outcome["response"]
         selection = response.get("problem_model_selection") or {}
